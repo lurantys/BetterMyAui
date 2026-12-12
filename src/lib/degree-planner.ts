@@ -6,6 +6,7 @@ import bscsc from "../../public/assets/degree requirements/bscsc.json";
 import bsems from "../../public/assets/degree requirements/bsems.json";
 import bsge from "../../public/assets/degree requirements/bsge.json";
 import bsrese from "../../public/assets/degree requirements/bsrese.json";
+import { isPassingGrade } from "./grades";
 import { coursePrerequisitesMet, withoutStanding } from "./prerequisites";
 import { courseKey, semesterLimits, semesterLoad } from "./semester-load";
 
@@ -54,7 +55,6 @@ type Course = PlanCourse & {
 type Slot = { label: string; keys: Set<string>; credits?: number; rules?: string; free?: boolean };
 const programs: Program[] = [bacs, bais, bba, bscsc, bsems, bsge, bsrese];
 const normalize = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, "");
-const passed = (grade?: string | null) => !!grade && /^(?:[ABCD][+-]?|P)$/i.test(grade);
 const pending = (grade?: string | null) => !grade || /^(?:WIP|I|NG)$/i.test(grade);
 const isFrench = (key: string) => /^(?:FRN|FRE)\d/.test(key);
 const nonDegree = /^(?:FAS0210|FRN(?:[012]\d{3}|3(?:[01]\d{2}|20\d)))$/;
@@ -219,7 +219,7 @@ function match(slots: Slot[], available: Map<string, StudentCourse>) {
 
 function collect(input: PlannerInput, now: TermDate) {
   const completed = codeSet(input.semesters.filter((term) => termIndex(term) <= termIndex(now))
-    .flatMap((term) => term.courses.filter(({ grade }) => passed(grade))));
+    .flatMap((term) => term.courses.filter(({ grade }) => isPassingGrade(grade))));
   const current = codeSet(input.semesters.filter((term) => termIndex(term) === termIndex(now))
     .flatMap((term) => term.courses.filter(({ grade }) => pending(grade) && grade?.toUpperCase() !== "I"))
     .filter(({ code }) => !completed.has(courseKey(code))));
@@ -355,7 +355,7 @@ export function reviseDegreePlan(input: PlannerInput, plan: DegreePlan, edits: D
   const terms = new Map<number, { date: TermDate; selected: Map<string, Course> }>();
   const saved = new Map<string, { index: number; course: StudentCourse }>();
   for (const term of input.semesters.filter((term) => termIndex(term) > nowIndex)) {
-    for (const course of term.courses.filter(({ grade }) => passed(grade) || pending(grade))) {
+    for (const course of term.courses.filter(({ grade }) => isPassingGrade(grade) || pending(grade))) {
       saved.set(courseKey(course.code), { index: termIndex(term), course });
     }
   }
@@ -619,7 +619,7 @@ export function makeDegreePlans(input: PlannerInput, preferredCodes: string[] = 
     const index = termIndex(term);
     if (index <= nowIndex) continue;
     const existing = saved.get(index) ?? new Map();
-    for (const course of term.courses.filter(({ grade }) => passed(grade) || pending(grade))) {
+    for (const course of term.courses.filter(({ grade }) => isPassingGrade(grade) || pending(grade))) {
       existing.set(courseKey(course.code), course);
     }
     saved.set(index, existing);

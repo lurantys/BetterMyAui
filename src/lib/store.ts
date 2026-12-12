@@ -1,6 +1,7 @@
 "use client";
 
 // Shared data store with cross-tab sync via BroadcastChannel + localStorage.
+import { isPassingGrade } from "./grades";
 
 // --- Calendar / scheduling types ---
 
@@ -400,11 +401,11 @@ export function getUnmetPrereqs(
   const sorted = sortSemestersChronologically(allSchedules);
   const activeIndex = sorted.findIndex((s) => s.id === activeScheduleId);
 
-  // Collect all courses taken in semesters BEFORE the active one
+  // Only passing grades in semesters BEFORE the active one satisfy prerequisites.
   const takenBefore = new Set<string>();
   for (let i = 0; i < activeIndex; i++) {
     for (const c of sorted[i].courses) {
-      takenBefore.add(c.code.toUpperCase());
+      if (isPassingGrade(c.grade)) takenBefore.add(c.code.toUpperCase());
     }
   }
 
