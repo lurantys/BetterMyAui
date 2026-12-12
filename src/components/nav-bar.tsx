@@ -15,6 +15,7 @@ import {
 import { ThemeToggle } from "@/components/theme-toggle";
 
 const navItems = [
+  { href: "/", icon: LayoutGrid, label: "Home" },
   { href: "/calendar", icon: CalendarDays, label: "Schedule" },
   { href: "/catalog", icon: BookOpen, label: "Catalog" },
   { href: "/gpa", icon: LayoutGrid, label: "My Career" },
@@ -48,10 +49,6 @@ export function NavBar({ active }: { active: string }) {
   return (
     <>
     <nav aria-label="Mobile navigation" className="motion-nav mobile-app-nav fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-border bg-card px-1 lg:hidden">
-      <Link href="/" className="flex min-h-14 flex-col items-center justify-center gap-1 text-[10px] text-muted-foreground">
-        <Image src="/assets/brand/favicon.png" alt="" width={20} height={20} />
-        Home
-      </Link>
       {navItems.map(({ href, icon: Icon, label }) => (
         <Link key={href} href={href} aria-current={active === href ? "page" : undefined}
           className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-md text-[10px] font-medium ${active === href ? "text-primary" : "text-muted-foreground"}`}>
