@@ -155,12 +155,21 @@ export default function CareerPage() {
       major: null,
       minor: null,
     };
+    const url = new URL(window.location.href);
+    const openTranscriptImport = url.searchParams.get("import") === "transcript";
+    if (openTranscriptImport) {
+      url.searchParams.delete("import");
+      window.history.replaceState(window.history.state, "", url);
+    }
     startTransition(() => {
       setCalendarSchedules(loadSchedules());
       setPastSchedules(loadPastSchedules());
       setProfile(nextProfile);
-
-
+      if (openTranscriptImport) {
+        setImportMajor(nextProfile.major ?? "");
+        setImportMinor(nextProfile.minor ?? "");
+        setShowImport(true);
+      }
       setLoaded(true);
     });
     if (!storedProfile) saveProfile(nextProfile);
@@ -430,6 +439,7 @@ export default function CareerPage() {
       major,
       minor: importMinor.trim() || null,
       specialization: major === profile?.major ? profile?.specialization : undefined,
+      transcriptImported: true,
       officialCumulativeGpa: parsedCumulativeGpa ?? undefined,
     };
     setProfile(nextProfile);

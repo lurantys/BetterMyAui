@@ -265,99 +265,100 @@ body {
 
 .home-dashboard-content { padding-top: clamp(7rem, 14vh, 10rem); }
 
-.home-hero {
-  isolation: isolate;
-  min-height: 100svh;
-  background: #26372f;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 22%);
+.home-hero-photo {
+  background-image: var(--campus-portrait, none);
 }
 
-.home-hero-video {
-  border-radius: inherit;
-  background: #26372f;
+@media (width >= 64rem) {
+  .home-hero-photo { background-image: var(--campus-landscape, none); }
 }
 
-.home-hero-video-poster {
-  background-color: #35473d;
-  transform: scale(1.015);
-}
-
-.home-hero-video-frame {
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  border: 0;
-  pointer-events: none;
-  object-fit: cover;
-}
-
-.home-hero-video-shade {
+.home-hero-shade {
   background: linear-gradient(90deg, rgb(6 17 12 / 62%) 0%, rgb(6 17 12 / 40%) 46%, rgb(6 17 12 / 20%) 100%), linear-gradient(180deg, rgb(6 17 12 / 42%) 0%, transparent 30%, rgb(6 17 12 / 16%) 100%);
   pointer-events: none;
 }
 
-.home-hero-actions { filter: drop-shadow(0 18px 26px rgb(8 19 48 / 32%)); perspective: 900px; }
-.hero-rail-action {
-  position: relative;
-  overflow: hidden;
-  border: 1px solid rgb(255 255 255 / 62%);
-  border-radius: 1.15rem;
-  background: linear-gradient(145deg, rgb(245 249 255 / 31%), rgb(214 229 255 / 13%));
-  box-shadow: inset 1px 1px 1px rgb(255 255 255 / 58%), inset -1px -1px 1px rgb(9 25 91 / 13%), 0 13px 0 -7px rgb(13 32 96 / 30%), 0 18px 28px -14px rgb(7 15 39 / 76%);
-  transition: transform 200ms cubic-bezier(.2,.8,.2,1), box-shadow 200ms ease, filter 200ms ease;
-  transform-style: preserve-3d;
-}
-.hero-rail-action::before {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 48%;
-  content: "";
-  background: linear-gradient(180deg, rgb(255 255 255 / 24%), transparent);
-  pointer-events: none;
-}
-.hero-rail-action:hover { transform: translateY(-4px) rotateX(2deg); filter: brightness(1.12); background: linear-gradient(145deg, rgb(245 249 255 / 43%), rgb(214 229 255 / 23%)); box-shadow: inset 1px 1px 1px rgb(255 255 255 / 68%), inset -1px -1px 1px rgb(9 25 91 / 13%), 0 15px 0 -7px rgb(13 32 96 / 38%), 0 23px 32px -12px rgb(4 12 38 / 84%); }
-.hero-rail-action:active { transform: translateY(2px) scale(.985); box-shadow: inset 1px 1px 2px rgb(8 23 72 / 32%), 0 5px 10px -7px rgb(4 12 38 / 80%); }
-.hero-rail-action:focus-visible, .shortcut-dock-link:focus-visible { outline: 3px solid white; outline-offset: 3px; }
-.hero-action-icon {
-  color: white;
-  border: 1px solid rgb(255 255 255 / 44%);
-  background: linear-gradient(145deg, rgb(255 255 255 / 34%), rgb(255 255 255 / 10%));
-  box-shadow: inset 1px 1px 2px rgb(255 255 255 / 48%), 4px 5px 10px -7px rgb(7 17 50 / 90%);
+.home-hero {
+  --hero-muted: var(--muted-foreground);
+  color: var(--foreground);
+  background: var(--background);
 }
 
-.home-shortcut-dock {
-  position: fixed;
-  z-index: 40;
-  top: 50%;
-  right: max(1rem, env(safe-area-inset-right));
-  display: grid;
-  gap: .65rem;
-  padding: .65rem;
-  border: 1px solid rgb(255 255 255 / 86%);
-  border-radius: 999px;
-  background: rgb(238 245 255 / 58%);
-  box-shadow: inset 1px 1px 1px white, inset -1px -1px 1px rgb(40 70 140 / 8%), 10px 16px 34px -16px rgb(17 37 91 / 58%);
-  backdrop-filter: blur(20px) saturate(150%);
-  opacity: 0;
-  transform: translate( calc(100% + 2.5rem), -50%);
-  transition: opacity 260ms ease, transform 360ms cubic-bezier(.2,.8,.2,1);
-  pointer-events: none;
+.home-hero[data-photo="true"] {
+  --hero-muted: rgb(255 255 255 / 90%);
+  color: white;
+  background: #26372f;
 }
-.home-shortcut-dock[data-visible="true"] { opacity: 1; transform: translate(0, -50%); pointer-events: auto; }
-.shortcut-dock-link {
-  display: grid;
-  width: 2.85rem;
-  height: 2.85rem;
-  place-items: center;
-  color: #244b98;
-  border: 1px solid rgb(255 255 255 / 90%);
-  border-radius: 999px;
-  background: linear-gradient(145deg, rgb(255 255 255 / 88%), rgb(216 229 251 / 56%));
-  box-shadow: inset 1px 1px 1px white, inset -1px -1px 1px rgb(37 66 126 / 11%), 0 6px 12px -8px rgb(12 27 77 / 80%);
-  transition: transform 180ms ease, box-shadow 180ms ease;
+
+.home-hero[data-photo="true"] .home-hero-title {
+  text-shadow: 0 3px 16px rgb(0 0 0 / 48%);
 }
-.shortcut-dock-link:hover { transform: scale(1.1) translateX(-2px); box-shadow: inset 1px 1px 1px white, 0 9px 16px -8px rgb(12 27 77 / 85%); }
-.shortcut-dock-link:active { transform: scale(.94); }
+
+.home-photo-toggle {
+  color: var(--muted-foreground);
+}
+
+.home-photo-toggle:hover {
+  background: var(--accent);
+}
+
+.home-hero[data-photo="true"] .home-photo-toggle {
+  color: white;
+  background: rgb(0 0 0 / 22%);
+}
+
+.home-hero[data-photo="true"] .home-photo-toggle:hover {
+  background: rgb(0 0 0 / 40%);
+}
+
+.hero-rail-action {
+  border: 1px solid var(--border);
+  border-radius: 1.15rem;
+  background: var(--card);
+  box-shadow: 0 10px 24px -16px color-mix(in srgb, var(--primary) 55%, transparent);
+  transition: background-color 200ms ease, box-shadow 200ms ease, transform 200ms ease;
+}
+
+.hero-rail-action:hover {
+  background: var(--accent);
+  transform: translateY(-2px);
+}
+
+.hero-rail-action:active {
+  transform: translateY(1px);
+}
+
+.hero-action-icon {
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 12%, var(--card));
+}
+
+.home-hero[data-photo="true"] .hero-rail-action {
+  --hero-muted: #405348;
+  color: #17271e;
+  border-color: rgb(255 255 255 / 86%);
+  background: rgb(255 255 255 / 88%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 58%), 0 8px 0 -3px rgb(12 56 34 / 75%), 0 16px 26px -12px rgb(6 34 20 / 82%);
+}
+
+.home-hero[data-photo="true"] .hero-rail-action:hover {
+  background: rgb(255 255 255 / 97%);
+  box-shadow: inset 0 1px 0 white, 0 10px 0 -3px rgb(12 56 34 / 80%), 0 18px 28px -12px rgb(6 34 20 / 86%);
+}
+
+.home-hero[data-photo="true"] .hero-action-icon {
+  color: #1b6945;
+  background: rgb(27 105 69 / 10%);
+}
+
+:is(.hero-rail-action, .home-photo-toggle):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+.home-hero[data-photo="true"] :is(.hero-rail-action, .home-photo-toggle):focus-visible {
+  outline-color: white;
+}
 
 .home-hero-primary {
   border: 1px solid rgb(255 255 255 / 38%);
@@ -382,12 +383,11 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-hero-video-frame { visibility: hidden; }
   .home-content { animation: none; }
 }
 
 @media (max-width: 767px) {
-  .home-hero-video-shade { background: linear-gradient(180deg, rgb(6 17 12 / 60%), rgb(6 17 12 / 36%) 70%, rgb(6 17 12 / 45%)); }
+  .home-hero-shade { background: linear-gradient(180deg, rgb(6 17 12 / 60%), rgb(6 17 12 / 36%) 70%, rgb(6 17 12 / 45%)); }
 }
 
 /* Soft, layered surfaces echo the reference without changing the AUI palette. */
@@ -419,25 +419,6 @@ body {
     inset 1px 1px 1px rgb(255 255 255 / 95%),
     13px 15px 30px -20px rgb(31 85 52 / 42%),
     -8px -8px 20px -16px rgb(255 255 255 / 95%);
-}
-
-.home-action {
-  border: 1px solid color-mix(in srgb, var(--border) 42%, white);
-  background: color-mix(in srgb, var(--card) 93%, white);
-  border-radius: 1rem;
-  box-shadow:
-    inset 1px 1px 1px rgb(255 255 255 / 95%),
-    inset -1px -1px 1px rgb(28 48 34 / 3%),
-    8px 9px 20px -15px rgb(31 55 39 / 42%),
-    -7px -7px 18px -14px rgb(255 255 255 / 90%);
-}
-
-.home-action:hover {
-  border-color: color-mix(in srgb, var(--primary) 28%, var(--border));
-  box-shadow:
-    inset 1px 1px 1px rgb(255 255 255 / 96%),
-    13px 14px 26px -17px rgb(31 107 67 / 46%),
-    -7px -7px 18px -14px rgb(255 255 255 / 96%);
 }
 
 .home-primary-button {
@@ -474,8 +455,7 @@ body {
 }
 
 .dark .home-surface,
-.dark .home-metric,
-.dark .home-action {
+.dark .home-metric {
   border-color: color-mix(in srgb, var(--border) 78%, white 8%);
   background: color-mix(in srgb, var(--card) 92%, white 5%);
   box-shadow:
@@ -483,14 +463,6 @@ body {
     inset -1px -1px 1px rgb(0 0 0 / 18%),
     14px 16px 34px -26px rgb(0 0 0 / 88%),
     -8px -8px 22px -17px rgb(255 255 255 / 7%);
-}
-
-.dark .home-action:hover {
-  border-color: color-mix(in srgb, var(--primary) 55%, var(--border));
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 7%),
-    0 18px 30px -19px rgb(0 0 0 / 82%),
-    0 0 0 1px color-mix(in srgb, var(--primary) 16%, transparent);
 }
 
 .dark .home-canvas {
