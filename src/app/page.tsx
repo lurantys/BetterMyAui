@@ -5,7 +5,6 @@ import {
   useMemo,
   useState,
   useSyncExternalStore,
-  type CSSProperties,
   type ReactNode,
 } from "react";
 import {
@@ -16,8 +15,8 @@ import {
   CircleAlert,
   Clock3,
   GraduationCap,
-  ImageIcon,
-  ImageOff,
+  Video,
+  VideoOff,
   Upload,
 } from "lucide-react";
 import { ConcealedGpa, GpaEye } from "@/components/gpa-visibility";
@@ -407,40 +406,40 @@ function CommandCenter({
   );
 }
 
-const HOME_PHOTO_KEY = "jenzabar_plus_home_photo";
+const HOME_VIDEO_KEY = "jenzabar_plus_home_video";
 
 function HomeHero({ title, description, gpaCard }: { title: string; description: string; gpaCard?: ReactNode }) {
-  const [showPhoto, setShowPhoto] = useState(() => {
+  const [showVideo, setShowVideo] = useState(() => {
     try {
-      return localStorage.getItem(HOME_PHOTO_KEY) !== "hidden";
+      return localStorage.getItem(HOME_VIDEO_KEY) !== "hidden";
     } catch {
       return true;
     }
   });
 
-  function togglePhoto() {
-    const next = !showPhoto;
-    setShowPhoto(next);
+  function toggleVideo() {
+    const next = !showVideo;
+    setShowVideo(next);
     try {
-      localStorage.setItem(HOME_PHOTO_KEY, next ? "shown" : "hidden");
+      localStorage.setItem(HOME_VIDEO_KEY, next ? "shown" : "hidden");
     } catch {
       // The toggle remains usable when browser storage is unavailable.
     }
   }
 
-  const photoAction = showPhoto ? "Hide background photo" : "Show background photo";
+  const videoAction = showVideo ? "Hide background video" : "Show background video";
 
   return (
-    <section data-photo={showPhoto} className="home-hero relative isolate grid min-h-svh w-full grid-cols-1 items-center gap-10 overflow-hidden px-6 pb-12 pt-20 sm:px-10 md:grid-cols-[minmax(0,1fr)_minmax(16rem,20rem)] lg:px-[5vw] lg:pb-12 lg:pt-16">
-      {showPhoto && <CampusPhotoBackground />}
+    <section data-video={showVideo} className="home-hero relative isolate grid min-h-svh w-full grid-cols-1 items-center gap-10 overflow-hidden px-6 pb-12 pt-20 sm:px-10 md:grid-cols-[minmax(0,1fr)_minmax(16rem,20rem)] lg:px-[5vw] lg:pb-12 lg:pt-16">
+      {showVideo && <CampusVideoBackground />}
       <button
         type="button"
-        aria-label={photoAction}
-        title={photoAction}
-        onClick={togglePhoto}
-        className="home-photo-toggle absolute left-6 top-4 z-10 grid size-9 place-items-center rounded-lg sm:left-10 lg:left-auto lg:right-6"
+        aria-label={videoAction}
+        title={videoAction}
+        onClick={toggleVideo}
+        className="home-video-toggle absolute left-6 top-4 z-10 grid size-9 place-items-center rounded-lg sm:left-10 lg:left-auto lg:right-6"
       >
-        {showPhoto ? <ImageOff className="size-4" aria-hidden="true" /> : <ImageIcon className="size-4" aria-hidden="true" />}
+        {showVideo ? <VideoOff className="size-4" aria-hidden="true" /> : <Video className="size-4" aria-hidden="true" />}
       </button>
       <div className="max-w-5xl">
         <p className="mb-5 text-xs font-semibold uppercase tracking-[0.22em] text-[var(--hero-muted)] sm:text-sm">Plan your academic journey</p>
@@ -469,30 +468,17 @@ function TranscriptImportCard() {
   );
 }
 
-function randomCampusPhoto(orientation: "portrait" | "landscape", count: number) {
-  const number = String(1 + Math.floor(Math.random() * count)).padStart(2, "0");
-  return `url("/assets/auipics/${orientation}-${number}.jpeg")`;
-}
-
-let campusPhotoStyle: CSSProperties | undefined;
-
-function getCampusPhotoStyle(): CSSProperties {
-  campusPhotoStyle ??= {
-    // Use the photos whose original long edge was 1280 pixels.
-    "--campus-portrait": randomCampusPhoto("portrait", 7),
-    "--campus-landscape": randomCampusPhoto("landscape", 4),
-  } as CSSProperties;
-  return campusPhotoStyle;
-}
-
-function CampusPhotoBackground() {
-  const style = useSyncExternalStore(subscribeToNothing, getCampusPhotoStyle, () => undefined);
-
+function CampusVideoBackground() {
   return (
     <div aria-hidden="true" className="absolute inset-0 -z-10 overflow-hidden">
-      <div
-        className="home-hero-photo absolute inset-0 bg-cover bg-center opacity-70"
-        style={style}
+      <video
+        className="absolute inset-0 h-full w-full object-cover"
+        src="/assets/aui-campus-background.mp4"
+        poster="/assets/aui-campus-poster.jpg"
+        autoPlay
+        muted
+        loop
+        playsInline
       />
       <div className="home-hero-shade absolute inset-0" />
     </div>
