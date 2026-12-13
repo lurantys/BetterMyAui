@@ -120,6 +120,7 @@ export default function CareerPage() {
   const [importLoading, setImportLoading] = useState(false);
   const [importError, setImportError] = useState("");
   const [parsedSemesters, setParsedSemesters] = useState<ParsedSemester[]>([]);
+  const [parsedCumulativeGpa, setParsedCumulativeGpa] = useState<number | null>(null);
   const [selectedForImport, setSelectedForImport] = useState<Set<number>>(new Set());
   const [importMajor, setImportMajor] = useState("");
   const [importMinor, setImportMinor] = useState("");
@@ -130,6 +131,7 @@ export default function CareerPage() {
   const [profile, setProfile] = useState<StudentProfile | null>(null);
   function saveProgram(kind: "major" | "minor", value: string) {
     const nextProfile: StudentProfile = {
+      ...profile,
       fullName: profile?.fullName ?? "Student",
       major: profile?.major ?? null,
       minor: profile?.minor ?? null,
@@ -196,7 +198,8 @@ export default function CareerPage() {
     }
 
     const dialog = importDialogRef.current;
-    const initialFocus = parsedSemesters.length > 0
+    const hasParsedTranscript = parsedSemesters.length > 0 || parsedCumulativeGpa !== null;
+    const initialFocus = hasParsedTranscript
       ? dialog?.querySelector<HTMLButtonElement>("#transcript-major")
       : dialog?.querySelector<HTMLButtonElement>('[aria-label="Close transcript import"]');
     initialFocus?.focus();
@@ -228,7 +231,7 @@ export default function CareerPage() {
 
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [parsedSemesters.length, showImport]);
+  }, [parsedCumulativeGpa, parsedSemesters.length, showImport]);
 
   // Merge and sort all semesters
   const allSchedules = useMemo(() => {
@@ -323,13 +326,16 @@ export default function CareerPage() {
     if (!file) return;
     setImportLoading(true);
     setImportError("");
+    setParsedCumulativeGpa(null);
     try {
       const { parseTranscript } = await import("@/lib/transcript-parser");
-      const semesters = await parseTranscript(file);
-      if (semesters.length === 0) {
+      const parsed = await parseTranscript(file);
+      const semesters = parsed.semesters;
+      if (semesters.length === 0 && parsed.cumulativeGpa === null) {
         setImportError("No semesters found in transcript.");
       } else {
         setParsedSemesters(semesters);
+        setParsedCumulativeGpa(parsed.cumulativeGpa);
         setSelectedForImport(new Set(semesters.map((_, i) => i)));
       }
     } catch {
@@ -352,7 +358,7 @@ export default function CareerPage() {
   const handleImport = useCallback(async () => {
     const toImport = parsedSemesters.filter((_, i) => selectedForImport.has(i));
     const major = importMajor.trim();
-    if (toImport.length === 0 || !major) return;
+    if ((toImport.length === 0 && parsedCumulativeGpa === null) || !major) return;
 
     // Fetch catalog to enrich courses with correct titles, credits, prereqs
     const catalogMap: Map<string, CatalogCourse> = new Map();
@@ -419,10 +425,12 @@ export default function CareerPage() {
     if (newCalendar.length) setCalendarSchedules((prev) => mergeSchedules(prev, newCalendar));
 
     const nextProfile = {
+      ...profile,
       fullName: profile?.fullName ?? "Student",
       major,
       minor: importMinor.trim() || null,
       specialization: major === profile?.major ? profile?.specialization : undefined,
+      officialCumulativeGpa: parsedCumulativeGpa ?? undefined,
     };
     setProfile(nextProfile);
 
@@ -431,8 +439,9 @@ export default function CareerPage() {
 
     setShowImport(false);
     setParsedSemesters([]);
+    setParsedCumulativeGpa(null);
     setSelectedForImport(new Set());
-  }, [importMajor, importMinor, parsedSemesters, profile, selectedForImport]);
+  }, [importMajor, importMinor, parsedCumulativeGpa, parsedSemesters, profile, selectedForImport]);
 
   // Add course to past semester
   const addCourse = useCallback(() => {
@@ -542,8 +551,8 @@ export default function CareerPage() {
     (semester) => semester._source === "past" || getSemesterStatus(semester.term, semester.year) !== "planned"
   );
   const cumulativeGpa = useMemo(
-    () => calculateCumulativeGpa(gpaSchedules),
-    [gpaSchedules]
+    () => profile?.officialCumulativeGpa ?? calculateCumulativeGpa(gpaSchedules),
+    [gpaSchedules, profile?.officialCumulativeGpa]
   );
   const earnedCredits = calculateTotalCredits(completedSchedules.map(({ courses }) => ({
     courses: courses.filter(({ grade }) =>
@@ -936,6 +945,7 @@ export default function CareerPage() {
                 </CardHeader>
                 <CardContent className="space-y-5">
                   <GpaGauge gpa={cumulativeGpa} revealed={showGpa} onToggle={() => setShowGpa((shown) => !shown)} />
+                  {profile?.officialCumulativeGpa !== undefined && <p className="text-[10px] text-muted-foreground">Official value from imported transcript</p>}
                   <dl className="divide-y divide-border border-t border-border">
                     {[
                       ["Total Credits Earned", earnedCredits],
@@ -1028,7 +1038,7 @@ export default function CareerPage() {
             <div className="flex items-center justify-between border-b border-border px-6 py-4">
               <h2 id="transcript-import-title" className="text-lg font-semibold">Import Transcript</h2>
               <button
-                onClick={() => { setShowImport(false); setParsedSemesters([]); setSelectedForImport(new Set()); }}
+                onClick={() => { setShowImport(false); setParsedSemesters([]); setParsedCumulativeGpa(null); setSelectedForImport(new Set()); }}
                 className="rounded p-1 text-muted-foreground hover:text-foreground"
                 aria-label="Close transcript import"
               >
@@ -1037,7 +1047,7 @@ export default function CareerPage() {
             </div>
 
             <div className="flex-1 overflow-y-auto p-6">
-              {parsedSemesters.length === 0 && !importLoading && (
+              {parsedSemesters.length === 0 && parsedCumulativeGpa === null && !importLoading && (
                 <div className="flex flex-col items-center justify-center py-12">
                   <Upload className="mb-4 h-10 w-10 text-muted-foreground/50" />
                   <p className="text-sm text-muted-foreground mb-4">
@@ -1070,7 +1080,7 @@ export default function CareerPage() {
                 </div>
               )}
 
-              {parsedSemesters.length > 0 && (
+              {(parsedSemesters.length > 0 || parsedCumulativeGpa !== null) && (
                 <div className="space-y-4">
                   <section aria-labelledby="transcript-program-title" className="rounded-md border border-border/70 p-4">
                     <h3 id="transcript-program-title" className="text-sm font-medium text-foreground">Program information</h3>
@@ -1106,6 +1116,11 @@ export default function CareerPage() {
                       </button>
                     </div>
                   </div>
+                  <p className="mt-2 rounded-lg bg-primary/5 px-3 py-2 text-xs text-muted-foreground">
+                    {parsedCumulativeGpa !== null
+                      ? `Official cumulative GPA found on transcript: ${parsedCumulativeGpa.toFixed(2)}`
+                      : "No cumulative GPA value was detected. The displayed GPA will be calculated from the imported course grades."}
+                  </p>
 
                   {parsedSemesters.map((sem, semIdx) => (
                     <div key={semIdx} className="overflow-hidden rounded-md bg-card ring-1 ring-border/60">
@@ -1159,12 +1174,12 @@ export default function CareerPage() {
               )}
             </div>
 
-            {parsedSemesters.length > 0 && (
+            {(parsedSemesters.length > 0 || parsedCumulativeGpa !== null) && (
               <div className="flex items-center justify-end gap-2 border-t border-border px-6 py-4">
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => { setShowImport(false); setParsedSemesters([]); setSelectedForImport(new Set()); }}
+                  onClick={() => { setShowImport(false); setParsedSemesters([]); setParsedCumulativeGpa(null); setSelectedForImport(new Set()); }}
                 >
                   Cancel
                 </Button>

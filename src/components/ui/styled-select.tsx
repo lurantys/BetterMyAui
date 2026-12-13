@@ -86,7 +86,7 @@ export function StyledSelect({ id, label, value, options, onValueChange, placeho
         aria-required={required} aria-expanded={expanded} aria-controls={expanded ? listId : undefined}
         aria-activedescendant={expanded && active >= 0 ? `${listId}-${active}` : undefined}
         disabled={disabled || enabled.length === 0}
-        className={cn("flex h-9 w-full min-w-0 items-center justify-between gap-2 rounded-md border border-input bg-card px-3 text-left text-sm transition-colors hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 disabled:opacity-50", compact && "gap-1 px-1.5", triggerClassName)}
+        className={cn("soft-input flex h-10 w-full min-w-0 items-center justify-between gap-2 rounded-xl border border-input bg-card px-3 text-left text-sm transition-all hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 disabled:opacity-50", compact && "gap-1 px-1.5", triggerClassName)}
         onBlur={(event) => {
           if (!list.current?.contains(event.relatedTarget)) setOpen(false);
         }}

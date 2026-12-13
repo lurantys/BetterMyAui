@@ -63,6 +63,7 @@ export interface StudentProfile {
   major: string | null;
   minor: string | null;
   specialization?: string;
+  officialCumulativeGpa?: number;
 }
 
 // --- Storage keys ---
@@ -201,6 +202,9 @@ export function loadProfile(): StudentProfile | null {
       major: typeof profile.major === "string" ? profile.major : null,
       minor: typeof profile.minor === "string" ? profile.minor : null,
       specialization: typeof profile.specialization === "string" ? profile.specialization : undefined,
+      officialCumulativeGpa: typeof profile.officialCumulativeGpa === "number" && Number.isFinite(profile.officialCumulativeGpa) && profile.officialCumulativeGpa >= 0 && profile.officialCumulativeGpa <= 4
+        ? profile.officialCumulativeGpa
+        : undefined,
     };
   } catch {
     return null;

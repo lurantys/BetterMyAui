@@ -48,7 +48,7 @@ export function NavBar({ active }: { active: string }) {
   return (
     <>
     <nav aria-label="Mobile navigation" className="motion-nav mobile-app-nav fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-border bg-card px-1 lg:hidden">
-      <Link href="/" className="flex min-h-14 flex-col items-center justify-center gap-1 text-[10px] text-muted-foreground">
+      <Link href="/" aria-current={active === "/" ? "page" : undefined} className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-md text-[10px] font-medium ${active === "/" ? "text-primary" : "text-muted-foreground"}`}>
         <Image src="/assets/brand/favicon.png" alt="" width={20} height={20} />
         Home
       </Link>
