@@ -194,7 +194,9 @@ export default function CalendarPage() {
 
   useEffect(() => {
     return onStorageChange(() => {
-      setSchedules(loadSchedules());
+      const stored = loadSchedules();
+      setSchedules(stored);
+      setActiveId((current) => stored.some(({ id }) => id === current) ? current : stored[0]?.id ?? null);
     });
   }, []);
 
@@ -424,6 +426,9 @@ export default function CalendarPage() {
   }, [searchQuery]);
 
   const calendarEvents = activeSchedule ? activeSchedule.courses : [];
+  const calendarEventRevision = JSON.stringify(calendarEvents.map(({ id, code, title, daysOfWeek, startTime, endTime, location }) => [
+    id, code, title, daysOfWeek, startTime, endTime, location,
+  ]));
 
   const initialDate = (() => {
     const d = new Date();
@@ -845,7 +850,7 @@ export default function CalendarPage() {
           {mobile && showMobileCourses ? null : activeSchedule ? (
             <div className="motion-enter min-h-0 flex-1 px-2 pb-2 lg:px-4 lg:pb-4">
               <div className="calendar-container h-full overflow-hidden rounded-lg bg-background">
-                <FullCalendarWrapper key={mobile ? "day" : "week"} {...calendarOptions} />
+                <FullCalendarWrapper key={`${mobile ? "day" : "week"}-${activeSchedule.id}-${calendarEventRevision}`} {...calendarOptions} />
               </div>
             </div>
           ) : (

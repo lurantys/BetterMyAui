@@ -16,6 +16,11 @@ export interface ParsedSemester {
   courses: ParsedCourse[];
 }
 
+export interface ParsedTranscript {
+  semesters: ParsedSemester[];
+  cumulativeGpa: number | null;
+}
+
 const SEMESTER_RE = /(\d{4})\s*[-\u2013\u2014]\s*(\d{4})\s+Academic\s+Year\s*:?\s*(Fall|Spring|Summer)(?:\s+[IVX]+)?\s+(?:Semester|Session)/i;
 const COURSE_RE = /^[A-Z]{2,5}\s*\d{4}(?:-L)?$/i;
 const GRADE_RE = /^(?:A\+?|A-|B\+?|B-|C\+?|C-|D\+?|D-|F|P|W|I|NG|WIP)$/i;
@@ -52,6 +57,45 @@ function buildLines(items: TextItem[]): TextLine[] {
   return lines;
 }
 
+function extractCumulativeGpa(lines: TextLine[]): number | null {
+  // AUI's transcript prints the cumulative value in the final column of each
+  // "Career Totals" row rather than beside a literal "Cumulative GPA" label.
+  const careerTotalRows = lines.filter((line) =>
+    /\bcareer\s+totals?\b/i.test(line.text) && !/\bdivision\b/i.test(line.text)
+  );
+  for (const row of careerTotalRows.reverse()) {
+    const lastNumericField = [...row.items].reverse().find((item) => /^\d+(?:\.\d+)?$/.test(item.str));
+    const value = lastNumericField ? Number(lastNumericField.str) : Number.NaN;
+    if (Number.isFinite(value) && value >= 0 && value <= 4) return value;
+  }
+
+  const label = /\b(?:cumulative|overall|career|cum\.?)\s+(?:(?:grade\s*point)\s+)?(?:gpa|grade\s*point\s+average)\b|\bcgpa\b/i;
+  const scores = /(?:^|[^\d.])((?:[0-3](?:\.\d{1,3})?|4(?:\.0{1,3})?))(?=$|[^\d.])/g;
+  const readScore = (text: string): number | null => {
+    const scoreText = text.replace(/\([^)]*(?:scale|out\s+of)[^)]*\)/gi, " ");
+    for (const match of scoreText.matchAll(scores)) {
+      const value = Number(match[1]);
+      if (Number.isFinite(value) && value >= 0 && value <= 4) return value;
+    }
+    return null;
+  };
+
+  for (let index = 0; index < lines.length; index++) {
+    const line = lines[index];
+    const match = label.exec(line.text);
+    if (!match) continue;
+    const sameLineScore = readScore(line.text.slice(match.index + match[0].length));
+    if (sameLineScore !== null) return sameLineScore;
+
+    for (const nextLine of lines.slice(index + 1, index + 3)) {
+      if (nextLine.page !== line.page || Math.abs(nextLine.y - line.y) > 48) break;
+      const nextLineScore = readScore(nextLine.text);
+      if (nextLineScore !== null) return nextLineScore;
+    }
+  }
+  return null;
+}
+
 function normalizeCode(value: string): string {
   return value.replace(/\s+/g, " ").replace(/^([A-Z]{2,5})(\d)/i, "$1 $2").toUpperCase();
 }
@@ -83,12 +127,12 @@ function parseCourseLine(line: TextLine): ParsedCourse | null {
     title: title || code,
     credits: /-L$/i.test(code) || grade === "NG"
       ? 0
-      : (Number.parseInt(code.match(/^[A-Z]{2,5}\s*\d(\d)/i)?.[1] ?? "0", 10) || creditItem?.value || 0),
+      : (creditItem?.value ?? Number.parseInt(code.match(/^[A-Z]{2,5}\s*\d(\d)/i)?.[1] ?? "0", 10) ?? 0),
     grade,
   };
 }
 
-export async function parseTranscript(file: File): Promise<ParsedSemester[]> {
+export async function parseTranscript(file: File): Promise<ParsedTranscript> {
   if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
     throw new Error("Please select a PDF transcript.");
   }
@@ -143,7 +187,10 @@ export async function parseTranscript(file: File): Promise<ParsedSemester[]> {
     current.courses.push(course);
   }
 
-  return semesters.filter((semester) => semester.courses.length > 0);
+  return {
+    semesters: semesters.filter((semester) => semester.courses.length > 0),
+    cumulativeGpa: extractCumulativeGpa(lines),
+  };
 }
 
 export function gradeToPoints(grade: string): number | null {

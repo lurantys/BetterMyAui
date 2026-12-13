@@ -9,7 +9,7 @@ export function advisorStudentContext(selectedSemester?: { term: string; year: n
   return JSON.stringify({
     profile: profile ? { major: profile.major, minor: profile.minor, specialization: profile.specialization } : null,
     careerSummary: {
-      cumulativeGpa: calculateCumulativeGpa([...past, ...planned]),
+      cumulativeGpa: profile?.officialCumulativeGpa ?? calculateCumulativeGpa([...past, ...planned]),
       cumulativeQualityPoints: qualityPoints,
       cumulativeGpaCredits: gradedCredits,
       totalCareerCredits: calculateTotalCredits(past) + calculateTotalCredits(planned) + plannedInProgressCredits,
