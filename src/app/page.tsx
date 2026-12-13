@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import {
   useEffect,
@@ -20,6 +19,7 @@ import {
   GraduationCap,
 } from "lucide-react";
 import { ConcealedGpa, GpaEye } from "@/components/gpa-visibility";
+import { NavBar } from "@/components/nav-bar";
 import { ThemeToggle } from "@/components/theme-toggle";
 import {
   calculateCumulativeGpa,
@@ -204,71 +204,40 @@ export default function Home() {
   }, [activeSchedule, historySchedules]);
 
   return (
-    <div className="relative flex min-h-screen flex-col bg-background text-foreground">
-      <SiteHeader />
-      <FloatingShortcutDock />
-      <main className="home-canvas motion-page flex min-h-screen flex-1 flex-col p-0">
-        {!hydrated ? (
-          <LoadingState />
-        ) : hasData ? (
-          <CommandCenter
-            firstName={firstName}
-            activeSchedule={activeSchedule}
-            activeCredits={activeCredits}
-            cumulativeGpa={cumulativeGpa}
-            completedCredits={completedCredits}
-            officialCumulativeGpa={workspace.profile?.officialCumulativeGpa}
-            nextClass={nextClass}
-            alerts={alerts}
-            hasTranscript={gradedHistory.length > 0}
-          />
-        ) : (
-          <div className="flex flex-1 items-center justify-center">
-            <Welcome />
-          </div>
-        )}
-      </main>
+    <div className="mobile-app-shell relative flex min-h-screen bg-background text-foreground">
+      <NavBar active="/" />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div className="absolute right-4 top-4 z-30 rounded-md bg-card lg:hidden">
+          <ThemeToggle />
+        </div>
+        <FloatingShortcutDock />
+        <main className="home-canvas motion-page flex min-h-screen flex-1 flex-col p-0">
+          {!hydrated ? (
+            <LoadingState />
+          ) : hasData ? (
+            <CommandCenter
+              firstName={firstName}
+              activeSchedule={activeSchedule}
+              activeCredits={activeCredits}
+              cumulativeGpa={cumulativeGpa}
+              completedCredits={completedCredits}
+              officialCumulativeGpa={workspace.profile?.officialCumulativeGpa}
+              nextClass={nextClass}
+              alerts={alerts}
+              hasTranscript={gradedHistory.length > 0}
+            />
+          ) : (
+            <div className="flex flex-1 items-center justify-center">
+              <Welcome />
+            </div>
+          )}
+        </main>
 
-      <footer className="px-6 py-5 text-center text-xs text-muted-foreground">
-        Al Akhawayn University, P.O. Box 104, Hassan II Avenue, 53000 Ifrane, Morocco
-      </footer>
+        <footer className="px-6 py-5 text-center text-xs text-muted-foreground">
+          Al Akhawayn University, P.O. Box 104, Hassan II Avenue, 53000 Ifrane, Morocco
+        </footer>
+      </div>
     </div>
-  );
-}
-
-function SiteHeader() {
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const updateHeader = () => setScrolled(window.scrollY > 40);
-    updateHeader();
-    window.addEventListener("scroll", updateHeader, { passive: true });
-    return () => window.removeEventListener("scroll", updateHeader);
-  }, []);
-
-  return (
-    <header data-scrolled={scrolled} className="home-site-header fixed inset-x-3 top-3 z-50 flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:inset-x-5 sm:px-6">
-      <Link href="/" className="flex items-center gap-3">
-        <Image
-          src="/assets/brand/favicon.png"
-          alt="Jenzabar+"
-          width={32}
-          height={32}
-          className="h-8 w-8"
-        />
-        <span className="text-sm font-semibold tracking-[-0.01em]">Jenzabar+</span>
-      </Link>
-      <nav aria-label="Main navigation" className="home-top-nav order-3 flex w-full items-center justify-center gap-5 overflow-x-auto py-1 text-xs font-medium sm:text-sm lg:order-none lg:w-auto lg:gap-7">
-        {[
-          ["Schedule", "/calendar"],
-          ["Catalog", "/catalog"],
-          ["My Career", "/gpa"],
-          ["Degree Plan", "/degree-plan"],
-          ["Advisor", "/advisor"],
-        ].map(([label, href]) => <Link key={href} href={href} className="home-nav-link shrink-0">{label}</Link>)}
-      </nav>
-      <ThemeToggle />
-    </header>
   );
 }
 
@@ -291,7 +260,7 @@ function Welcome() {
 
   return (
     <div className="home-content w-full">
-      <section className="home-hero relative isolate grid min-h-svh w-full grid-cols-1 items-center gap-10 overflow-hidden px-6 pb-12 pt-32 text-white sm:px-10 md:grid-cols-[minmax(0,1fr)_20rem] md:px-[8vw] md:pt-28">
+      <section className="home-hero relative isolate grid min-h-svh w-full grid-cols-1 items-center gap-10 overflow-hidden px-6 pb-12 pt-20 text-white sm:px-10 md:grid-cols-[minmax(0,1fr)_minmax(16rem,20rem)] lg:px-[5vw] lg:py-12">
         <CampusVideoBackground />
         <div className="relative z-10 max-w-5xl">
           <p className="mb-5 text-xs font-semibold uppercase tracking-[0.22em] text-white/80 sm:text-sm">AUI · Your academic journey</p>
@@ -358,7 +327,7 @@ function CommandCenter({
   const setupComplete = setupSteps.filter((step) => step.done).length;
   return (
     <div className="home-content w-full">
-      <section className="home-hero relative isolate grid min-h-svh w-full grid-cols-1 items-center gap-10 overflow-hidden px-6 pb-12 pt-32 text-white sm:px-10 md:grid-cols-[minmax(0,1fr)_20rem] md:px-[8vw] md:pt-28">
+      <section className="home-hero relative isolate grid min-h-svh w-full grid-cols-1 items-center gap-10 overflow-hidden px-6 pb-12 pt-20 text-white sm:px-10 md:grid-cols-[minmax(0,1fr)_minmax(16rem,20rem)] lg:px-[5vw] lg:py-12">
         <CampusVideoBackground />
         <div className="relative z-10 max-w-5xl">
           <p className="mb-5 text-xs font-semibold uppercase tracking-[0.22em] text-white/80 sm:text-sm">AUI · Your academic journey</p>

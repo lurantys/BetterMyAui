@@ -272,57 +272,6 @@ body {
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 22%);
 }
 
-.home-site-header {
-  position: fixed;
-  align-content: center;
-  color: white;
-  background: transparent;
-  text-shadow: 0 1px 6px rgb(0 0 0 / 44%);
-}
-
-.home-site-header > a { color: white; }
-.home-top-nav a { color: rgb(255 255 255 / 92%); }
-.home-nav-link {
-  position: relative;
-  padding: .55rem .72rem;
-  border: 1px solid rgb(255 255 255 / 56%);
-  border-radius: .85rem;
-  background: linear-gradient(145deg, rgb(255 255 255 / 28%), rgb(255 255 255 / 11%));
-  box-shadow: inset 1px 1px 1px rgb(255 255 255 / 43%), 0 6px 0 -3px rgb(2 11 30 / 42%), 0 10px 16px -10px rgb(0 0 0 / 78%);
-  transition: transform 180ms ease, background 180ms ease, box-shadow 180ms ease;
-}
-.home-nav-link:hover { color: white; transform: translateY(-2px); background: linear-gradient(145deg, rgb(255 255 255 / 42%), rgb(255 255 255 / 18%)); box-shadow: inset 1px 1px 1px rgb(255 255 255 / 56%), 0 8px 0 -4px rgb(2 11 30 / 48%), 0 14px 20px -9px rgb(0 0 0 / 85%); }
-.home-nav-link:active { transform: translateY(1px) scale(.97); }
-.home-nav-link:focus-visible { outline: 2px solid white; outline-offset: 2px; }
-.home-site-header[data-scrolled="true"] { text-shadow: none; }
-.home-site-header[data-scrolled="true"] > a { color: #20345a; }
-.home-site-header[data-scrolled="true"] .home-nav-link {
-  color: #20345a;
-  border-color: rgb(50 78 132 / 18%);
-  background: linear-gradient(145deg, rgb(255 255 255 / 94%), rgb(231 238 251 / 84%));
-  box-shadow: inset 1px 1px 1px white, 0 6px 0 -3px rgb(40 61 102 / 20%), 0 10px 16px -10px rgb(26 44 79 / 50%);
-}
-.home-site-header[data-scrolled="true"] .home-nav-link:hover { color: #142847; background: white; box-shadow: inset 1px 1px 1px white, 0 8px 0 -4px rgb(40 61 102 / 24%), 0 14px 20px -9px rgb(26 44 79 / 55%); }
-.home-site-header button {
-  color: white;
-  width: 2.6rem;
-  height: 2.6rem;
-  border: 1px solid rgb(255 255 255 / 45%);
-  border-radius: .95rem;
-  background: linear-gradient(145deg, rgb(255 255 255 / 30%), rgb(255 255 255 / 9%));
-  box-shadow: inset 1px 1px 1px rgb(255 255 255 / 45%), inset -1px -1px 1px rgb(0 0 0 / 14%), 0 7px 0 -3px rgb(4 14 37 / 42%), 0 12px 20px -11px rgb(0 0 0 / 78%);
-  backdrop-filter: blur(12px);
-  transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
-}
-.home-site-header[data-scrolled="true"] button {
-  color: #20345a;
-  border-color: rgb(50 78 132 / 22%);
-  background: linear-gradient(145deg, rgb(255 255 255 / 96%), rgb(231 238 251 / 87%));
-  box-shadow: inset 1px 1px 1px white, inset -1px -1px 1px rgb(40 61 102 / 8%), 0 7px 0 -3px rgb(40 61 102 / 20%), 0 12px 20px -11px rgb(26 44 79 / 50%);
-}
-.home-site-header button:hover { transform: translateY(-2px); box-shadow: inset 1px 1px 1px rgb(255 255 255 / 54%), 0 10px 0 -4px rgb(4 14 37 / 50%), 0 17px 24px -11px rgb(0 0 0 / 78%); }
-.home-site-header button:active { transform: translateY(2px) scale(.96); box-shadow: inset 1px 1px 3px rgb(0 0 0 / 28%), 0 3px 7px -5px rgb(0 0 0 / 80%); }
-
 .home-hero-video {
   border-radius: inherit;
   background: #26372f;
@@ -438,7 +387,6 @@ body {
 }
 
 @media (max-width: 767px) {
-  .home-site-header { padding-inline: 1rem; }
   .home-hero-video-shade { background: linear-gradient(180deg, rgb(6 17 12 / 60%), rgb(6 17 12 / 36%) 70%, rgb(6 17 12 / 45%)); }
 }
 
