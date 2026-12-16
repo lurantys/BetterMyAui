@@ -2,29 +2,28 @@
 
 import Link from "next/link";
 import {
+  useEffect,
   useMemo,
   useState,
   useSyncExternalStore,
-  type ReactNode,
 } from "react";
 import {
-  ArrowRight,
-  BookOpen,
-  CalendarDays,
-  Check,
+  Award,
+  ChartNoAxesColumn,
   CircleAlert,
   Clock3,
-  GraduationCap,
-  Video,
-  VideoOff,
+  ChevronRight,
+  Check,
+  Plus,
   Upload,
 } from "lucide-react";
-import { ConcealedGpa, GpaEye } from "@/components/gpa-visibility";
+import { PageIcon } from "@/components/page-icon";
+import { GpaEye } from "@/components/gpa-visibility";
 import { NavBar } from "@/components/nav-bar";
 import { ThemeToggle } from "@/components/theme-toggle";
 import {
-  calculateGpaTotals,
-  calculateTotalCredits,
+  careerTotals,
+  getSemesterStatus,
   getUnmetPrereqs,
   loadPastSchedules,
   loadProfile,
@@ -46,10 +45,6 @@ interface WorkspaceSnapshot {
   gpaSemesters: Semester[];
 }
 
-interface NextClass {
-  event: CalendarEvent;
-  dayLabel: string;
-}
 
 const EMPTY_SNAPSHOT: WorkspaceSnapshot = {
   profile: null,
@@ -81,57 +76,33 @@ function getServerHydrationSnapshot(): boolean {
   return false;
 }
 
-function getFirstName(profile: StudentProfile | null): string {
-  return profile?.fullName.trim().split(/\s+/)[0] || "there";
-}
 
 function parseTime(value: string): number {
   const [hours, minutes] = value.split(":").map(Number);
   return hours * 60 + minutes;
 }
 
-function getNextClass(courses: CalendarEvent[]): NextClass | null {
-  if (courses.length === 0) return null;
+const weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 
-  const now = new Date();
-  const currentDay = now.getDay() === 0 ? 7 : now.getDay();
-  const currentTime = now.getHours() * 60 + now.getMinutes();
-  const dayNames = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+function useMinuteClock() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const refresh = () => setNow(new Date());
+    const timer = window.setInterval(refresh, 60000);
+    window.addEventListener("focus", refresh);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+    };
+  }, []);
+  return now;
+}
 
-  const candidates = courses.flatMap((event) =>
-    event.daysOfWeek
-      .filter((day) => day >= 1 && day <= 5)
-      .map((day) => {
-        let dayOffset = (day - currentDay + 7) % 7;
-        if (dayOffset === 0 && parseTime(event.startTime) < currentTime) {
-          dayOffset = 7;
-        }
-
-        return {
-          event,
-          day,
-          dayOffset,
-          startTime: parseTime(event.startTime),
-        };
-      })
-  );
-
-  candidates.sort(
-    (a, b) => a.dayOffset - b.dayOffset || a.startTime - b.startTime
-  );
-
-  const next = candidates[0];
-  if (!next) return null;
-
-  return {
-    event: next.event,
-    dayLabel:
-      next.dayOffset === 0
-        ? "Today"
-        : next.dayOffset === 1
-          ? "Tomorrow"
-          : dayNames[next.day - 1],
-  };
+function groupMeetings(courses: CalendarEvent[]) {
+  return weekdays.map((_, i) => courses
+    .filter(course => course.daysOfWeek.includes(i + 1) && parseTime(course.startTime) >= 0 &&
+      parseTime(course.endTime) > parseTime(course.startTime))
+    .sort((a, b) => parseTime(a.startTime) - parseTime(b.startTime)));
 }
 
 function formatCredits(credits: number): string {
@@ -166,8 +137,9 @@ export default function Home() {
     workspace.schedules.length > 0 ||
     workspace.pastSchedules.length > 0 ||
     workspace.gpaSemesters.length > 0;
-  const firstName = getFirstName(workspace.profile);
-  const activeSchedule = workspace.schedules[0] ?? null;
+  const now = useMinuteClock();
+  const ordered = sortSemestersChronologically(workspace.schedules);
+  const activeSchedule = ordered.find(s => getSemesterStatus(s.term, s.year, now) !== "past") ?? ordered.at(-1) ?? null;
   const historySchedules = useMemo(
     () =>
       sortSemestersChronologically([
@@ -176,21 +148,14 @@ export default function Home() {
       ]),
     [workspace.pastSchedules, workspace.schedules]
   );
-  const gradedHistory = useMemo(
-    () => [...workspace.pastSchedules, ...workspace.gpaSemesters],
-    [workspace.pastSchedules, workspace.gpaSemesters]
-  );
-  const { qualityPoints, gradedCredits } = calculateGpaTotals(gradedHistory);
-  const cumulativeGpa = workspace.profile?.officialCumulativeGpa ?? (gradedCredits > 0 ? qualityPoints / gradedCredits : undefined);
+  const totals = careerTotals(workspace.pastSchedules, workspace.schedules, workspace.profile?.officialCumulativeGpa);
+  const cumulativeGpa = totals.cumulativeGpa ?? undefined;
   const hasTranscript = Boolean(workspace.profile?.transcriptImported || cumulativeGpa !== undefined ||
     historySchedules.some((semester) => semester.courses.some((course) => course.transcriptTitle)));
-  const completedCredits = calculateTotalCredits(gradedHistory);
+  const completedCredits = totals.earnedCredits;
   const activeCredits =
     activeSchedule?.courses.reduce((sum, course) => sum + course.credits, 0) ?? 0;
-  const nextClass = useMemo(
-    () => getNextClass(activeSchedule?.courses ?? []),
-    [activeSchedule]
-  );
+
   const alerts = useMemo(() => {
     if (!activeSchedule) return [];
 
@@ -218,21 +183,18 @@ export default function Home() {
         <main className="home-canvas motion-page flex min-h-screen flex-1 flex-col p-0">
           {!hydrated ? (
             <LoadingState />
-          ) : hasData ? (
+          ) : (
             <CommandCenter
-              firstName={firstName}
+              isNew={!hasData}
               activeSchedule={activeSchedule}
               activeCredits={activeCredits}
               cumulativeGpa={cumulativeGpa}
               completedCredits={completedCredits}
-              nextClass={nextClass}
+              now={now}
               alerts={alerts}
               hasTranscript={hasTranscript}
             />
-          ) : (
-            <div className="flex flex-1 items-center justify-center">
-              <Welcome />
-            </div>
+
           )}
         </main>
 
@@ -255,286 +217,308 @@ function LoadingState() {
 
 const TRANSCRIPT_IMPORT_HREF = "/gpa?import=transcript";
 
-function Welcome() {
-  const steps = [
-    { label: "Create a semester", href: "/calendar", done: false },
-    { label: "Import your transcript", href: TRANSCRIPT_IMPORT_HREF, done: false },
-    { label: "Explore the course catalog", href: "/catalog", done: false },
-  ];
+const SKIP_TRANSCRIPT_KEY = "jenzabar_plus_skip_transcript";
 
-  return (
-    <div className="home-content w-full">
-      <HomeHero
-        title="Plan your semester."
-        description="Choose a semester, explore courses, and shape what comes next."
-      />
-
-      <div className="home-dashboard-content mx-auto w-full max-w-6xl px-6 py-10 sm:px-10 sm:py-12">
-      <section className="grid gap-3 sm:grid-cols-3">
-        <SummaryItem icon={<CalendarDays className="size-4" />} label="Current semester" value="Not planned" detail="Create a semester to begin" href="/calendar" />
-        <SummaryItem icon={<GraduationCap className="size-4" />} label="Cumulative GPA" value="—" detail="Import a transcript to begin" href="/gpa" />
-        <SummaryItem icon={<BookOpen className="size-4" />} label="Semester credits" value="—" detail="Add courses in Schedule" href="/calendar" />
-      </section>
-
-      <section className="mt-6 grid gap-4 lg:grid-cols-2">
-        <div className="home-surface rounded-2xl p-5 sm:p-6">
-          <div className="flex items-start justify-between gap-3"><h2 className="text-lg font-semibold">Workspace checklist</h2><span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">0 of 3 complete</span></div>
-          <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label="Workspace setup" aria-valuemin={0} aria-valuemax={3} aria-valuenow={0}><div className="h-full w-0 rounded-full bg-primary" /></div>
-          <div className="mt-2 divide-y divide-border/60">{steps.map((step) => <SetupRow key={step.label} {...step} />)}</div>
-        </div>
-        <div className="home-surface rounded-2xl p-5 sm:p-6">
-          <div className="flex items-center gap-3"><span className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary"><Clock3 className="size-5" /></span><div><p className="text-xs font-medium uppercase tracking-[0.12em] text-muted-foreground">Your week</p><h2 className="mt-1 text-lg font-semibold">Next class</h2></div></div>
-          <div className="mt-5 flex min-h-24 items-center justify-between gap-4 rounded-xl bg-accent/50 p-4"><div><p className="font-medium">Nothing planned yet</p><p className="mt-1 text-sm text-muted-foreground">Add a course to see what’s coming up this week.</p></div><Link href="/calendar" className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-primary">Plan week <ArrowRight className="size-4" /></Link></div>
-        </div>
-      </section>
-
-      </div>
-    </div>
-  );
-}
-
-function CommandCenter({
-  firstName,
-  activeSchedule,
-  activeCredits,
-  cumulativeGpa,
-  completedCredits,
-  nextClass,
-  alerts,
-  hasTranscript,
-}: {
-  firstName: string;
-  activeSchedule: SemesterSchedule | null;
-  activeCredits: number;
-  cumulativeGpa?: number;
-  completedCredits: number;
-  nextClass: NextClass | null;
-  alerts: Array<{ course: string; prerequisite: string }>;
-  hasTranscript: boolean;
+function GettingStarted({ imported, skipped, onSkip, semester, hasCourses, scheduled, scheduleUrl }: {
+  skipped: boolean;
+  onSkip: () => void;
+  scheduled: boolean;
+  imported: boolean;
+  semester: boolean;
+  hasCourses: boolean;
+  scheduleUrl: string;
 }) {
-  const [showGpa, setShowGpa] = useState(false);
-  const hasCourses = Boolean(activeSchedule?.courses.length);
-  const setupSteps = [
-    { label: "Create a semester", href: "/calendar", done: Boolean(activeSchedule) },
-    { label: "Add courses to your plan", href: "/calendar", done: hasCourses },
-    { label: "Import transcript and track GPA", href: hasTranscript ? "/gpa" : TRANSCRIPT_IMPORT_HREF, done: hasTranscript },
+  const steps = [
+    { label: "Import your transcript", detail: "Optional. Fill in your GPA and earned credits.", href: TRANSCRIPT_IMPORT_HREF, done: imported || skipped },
+    { label: "Create a semester", detail: "Choose your term and year.", href: "/calendar?setup=semester", done: semester },
+    { label: hasCourses && !scheduled ? "Set meeting times" : "Add your courses",
+      detail: hasCourses ? "Open each course to enter its days and times." : semester ? "Choose classes and set meeting times." : "Browse the catalog while you plan.",
+      href: semester ? scheduleUrl : "/catalog", done: scheduled },
   ];
-  const setupComplete = setupSteps.filter((step) => step.done).length;
-  const showChecklist = setupComplete < setupSteps.length;
   return (
-    <div className="home-content w-full">
-      <HomeHero
-        title={`Welcome back, ${firstName}.`}
-        description={activeSchedule ? formatSemester(activeSchedule) : "Choose a semester to start planning."}
-        gpaCard={hasTranscript ? (
-          <SummaryItem
-            icon={<GraduationCap className="h-4 w-4" />}
-            label="Cumulative GPA"
-            value={cumulativeGpa === undefined ? "—" : <ConcealedGpa revealed={showGpa} value={cumulativeGpa.toFixed(2)} />}
-            detail={completedCredits > 0 ? `${formatCredits(completedCredits)} completed` : "Add grades in My Career"}
-            href={cumulativeGpa === undefined ? "/gpa" : undefined}
-            action={() => setShowGpa((visible) => !visible)}
-            actionLabel={showGpa ? "Hide GPA" : "Show GPA"}
-            expanded={cumulativeGpa === undefined ? undefined : showGpa}
-          />
-        ) : undefined}
-      />
-
-      <div className="home-dashboard-content mx-auto w-full max-w-6xl px-6 py-10 sm:px-10 sm:py-12">
-      <section className="grid gap-3 sm:grid-cols-2">
-        <SummaryItem
-          icon={<CalendarDays className="h-4 w-4" />}
-          label="Current semester"
-          value={formatSemester(activeSchedule)}
-          detail={
-            activeSchedule
-              ? `${activeSchedule.courses.length} courses · ${formatCredits(activeCredits)}`
-              : "Create a semester to begin"
-          }
-          href="/calendar"
-        />
-        <SummaryItem
-          icon={<BookOpen className="size-4" />}
-          label="Semester credits"
-          value={activeSchedule ? formatCredits(activeCredits) : "—"}
-          detail={activeSchedule ? activeSchedule.courses.length + " courses" : "Add courses in Schedule"}
-          href="/calendar"
-        />
-      </section>
-
-      <section className={`mt-6 grid gap-4 ${showChecklist ? "lg:grid-cols-2" : ""}`}>
-        <div className="home-surface rounded-2xl p-5 sm:p-6">
-          <div className="flex items-start justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <span className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary"><Clock3 className="size-5" /></span>
-              <div><p className="text-xs font-medium uppercase tracking-[0.12em] text-muted-foreground">Your week</p><h2 className="mt-1 text-lg font-semibold">Next class</h2></div>
-            </div>
-            <Link href="/calendar" className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">Schedule <ArrowRight className="size-4" /></Link>
-          </div>
-          {nextClass ? (
-            <div className="mt-5 flex items-center gap-4 rounded-xl bg-accent/60 p-4 sm:p-5">
-              <div className="min-w-0 flex-1"><p className="truncate text-lg font-semibold">{nextClass.event.code}</p><p className="mt-1 text-sm text-muted-foreground">{nextClass.dayLabel} · {nextClass.event.startTime}–{nextClass.event.endTime}</p></div>
-              <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">Up next</span>
-            </div>
-          ) : (
-            <div className="mt-5 flex min-h-28 items-center justify-between gap-4 rounded-xl bg-accent/50 p-4 sm:p-5">
-              <div><p className="font-medium">{hasCourses ? "No upcoming class found" : "Your schedule is ready when you are"}</p><p className="mt-1 text-sm leading-5 text-muted-foreground">{hasCourses ? "Add meeting days and times to see your next class here." : "Add a course to see what’s coming up this week."}</p></div>
-              <Link href="/calendar" className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-primary">{hasCourses ? "Edit times" : "Start planning"}<ArrowRight className="size-4" /></Link>
-            </div>
-          )}
-          {alerts.length > 0 && <Link href="/calendar" className="mt-4 flex items-start gap-3 rounded-xl border border-status-missing/25 bg-status-missing-bg/50 p-4 text-sm"><CircleAlert className="mt-0.5 size-4 shrink-0 text-status-missing" /><span><strong>{alerts.length} prerequisite {alerts.length === 1 ? "check" : "checks"} to review</strong><span className="mt-1 block text-muted-foreground">Review your planned courses before registration.</span></span><ArrowRight className="ml-auto size-4 shrink-0 text-muted-foreground" /></Link>}
-        </div>
-
-        {showChecklist && (
-          <div className="home-surface rounded-2xl p-5 sm:p-6">
-            <div className="flex items-start justify-between gap-3">
-              <h2 className="text-lg font-semibold">Workspace checklist</h2>
-              <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">{setupComplete} of {setupSteps.length} complete</span>
-            </div>
-            <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label="Workspace setup" aria-valuemin={0} aria-valuemax={setupSteps.length} aria-valuenow={setupComplete}>
-              <div className="h-full rounded-full bg-primary transition-[width] duration-500" style={{ width: `${(setupComplete / setupSteps.length) * 100}%` }} />
-            </div>
-            <div className="mt-2 divide-y divide-border/60">
-              {setupSteps.map((step) => <SetupRow key={step.label} {...step} />)}
-            </div>
-          </div>
-        )}
-      </section>
-
-      </div>
-    </div>
-  );
-}
-
-const HOME_VIDEO_KEY = "jenzabar_plus_home_video";
-
-function HomeHero({ title, description, gpaCard }: { title: string; description: string; gpaCard?: ReactNode }) {
-  const [showVideo, setShowVideo] = useState(() => {
-    try {
-      return localStorage.getItem(HOME_VIDEO_KEY) !== "hidden";
-    } catch {
-      return true;
-    }
-  });
-
-  function toggleVideo() {
-    const next = !showVideo;
-    setShowVideo(next);
-    try {
-      localStorage.setItem(HOME_VIDEO_KEY, next ? "shown" : "hidden");
-    } catch {
-      // The toggle remains usable when browser storage is unavailable.
-    }
-  }
-
-  const videoAction = showVideo ? "Hide background video" : "Show background video";
-
-  return (
-    <section data-video={showVideo} className="home-hero relative isolate grid min-h-svh w-full grid-cols-1 items-center gap-10 overflow-hidden px-6 pb-12 pt-20 sm:px-10 md:grid-cols-[minmax(0,1fr)_minmax(16rem,20rem)] lg:px-[5vw] lg:pb-12 lg:pt-16">
-      {showVideo && <CampusVideoBackground />}
-      <button
-        type="button"
-        aria-label={videoAction}
-        title={videoAction}
-        onClick={toggleVideo}
-        className="home-video-toggle absolute left-6 top-4 z-10 grid size-9 place-items-center rounded-lg sm:left-10 lg:left-auto lg:right-6"
-      >
-        {showVideo ? <VideoOff className="size-4" aria-hidden="true" /> : <Video className="size-4" aria-hidden="true" />}
-      </button>
-      <div className="max-w-5xl">
-        <p className="mb-5 text-xs font-semibold uppercase tracking-[0.22em] text-[var(--hero-muted)] sm:text-sm">Plan your academic journey</p>
-        <h1 className="home-hero-title max-w-5xl text-5xl font-bold leading-[0.98] tracking-[-0.045em] sm:text-6xl lg:text-7xl xl:text-8xl">{title}</h1>
-        <p className="mt-6 max-w-2xl text-lg leading-7 text-[var(--hero-muted)] sm:text-xl">{description}</p>
-      </div>
-      {gpaCard ? <div className="text-foreground">{gpaCard}</div> : (
-        <div className="pr-4 md:pr-6 lg:pr-8">
-          <TranscriptImportCard />
-        </div>
-      )}
+    <section className="rounded-3xl bg-card p-6 sm:p-8">
+      <h2 className="text-2xl font-semibold tracking-tight">Getting started</h2>
+      <p aria-live="polite" className="mt-1 text-sm text-muted-foreground">{steps.filter(step => step.done).length} of {steps.length} steps complete</p>
+      <ol className="mt-4 divide-y divide-border/70">
+        {steps.map((step, index) => {
+          const content = <>
+            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary/10 font-semibold text-primary">
+              {step.done ? <Check aria-label="Completed" className="size-5" /> : index + 1}
+            </span>
+            <span className="flex-1">
+              <span className="font-semibold">{step.label}</span>
+              <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">{index === 0 && skipped && !imported ? "Skipped" : step.done ? "Completed" : step.detail}</span>
+            </span>
+          </>;
+          return (
+            <li key={step.label}>
+              {step.done ? <div className="flex items-center gap-4 py-6">{content}</div> : (
+                <Link href={step.href} className="flex items-center gap-4 py-6 transition-colors hover:text-primary">
+                  {content}<ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+                </Link>
+              )}
+              {index === 0 && !step.done && (
+                <button type="button" onClick={onSkip} className="soft-button -mt-4 mb-2 ml-12 min-h-11 rounded-full px-1 text-sm font-medium text-primary hover:underline">
+                  Skip for now
+                </button>
+              )}
+            </li>
+          );
+        })}
+      </ol>
     </section>
   );
 }
 
-function TranscriptImportCard() {
-  return (
-    <Link href={TRANSCRIPT_IMPORT_HREF} className="hero-rail-action group flex min-h-[76px] w-full items-center gap-3 px-4 py-3 text-left sm:px-5">
-      <span className="hero-action-icon flex size-10 shrink-0 items-center justify-center rounded-full"><Upload className="size-5" aria-hidden="true" /></span>
-      <span className="min-w-0 flex-1">
-        <span className="block text-sm font-semibold sm:text-base">Import your transcript</span>
-        <span className="mt-0.5 block text-xs text-[var(--hero-muted)]">Upload your unofficial transcript PDF</span>
-      </span>
-      <ArrowRight className="size-4 shrink-0 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-    </Link>
-  );
-}
-
-function CampusVideoBackground() {
-  return (
-    <div aria-hidden="true" className="absolute inset-0 -z-10 overflow-hidden">
-      <video
-        className="absolute inset-0 h-full w-full object-cover"
-        src="/assets/aui-campus-background.mp4"
-        poster="/assets/aui-campus-poster.jpg"
-        autoPlay
-        muted
-        loop
-        playsInline
-      />
-      <div className="home-hero-shade absolute inset-0" />
-    </div>
-  );
-}
-
-function SetupRow({ href, label, done }: { href: string; label: string; done: boolean }) {
-  return (
-    <Link href={href} className="group flex items-center gap-3 py-3 text-sm">
-      <span className={`flex size-6 shrink-0 items-center justify-center rounded-full border ${done ? "border-primary bg-primary text-primary-foreground" : "border-border text-transparent"}`}>
-        {done ? <Check className="size-3.5" /> : <span className="size-1.5 rounded-full bg-border" />}
-      </span>
-      <span className={done ? "text-muted-foreground line-through decoration-border" : "font-medium"}>{label}</span>
-      {!done && <ArrowRight className="ml-auto size-4 text-muted-foreground transition group-hover:translate-x-1 group-hover:text-primary" />}
-    </Link>
-  );
-}
-
-function SummaryItem({
-  icon,
-  label,
-  value,
-  detail,
-  href,
-  action,
-  actionLabel,
-  expanded,
+function CommandCenter({
+  isNew,
+  activeSchedule,
+  activeCredits,
+  cumulativeGpa,
+  completedCredits,
+  now,
+  alerts,
+  hasTranscript,
 }: {
-  icon: ReactNode;
-  label: string;
-  value: ReactNode;
-  detail: string;
-  href?: string;
-  action?: () => void;
-  actionLabel?: string;
-  expanded?: boolean;
+  isNew: boolean;
+  activeSchedule: SemesterSchedule | null;
+  activeCredits: number;
+  cumulativeGpa?: number;
+  completedCredits: number;
+  now: Date;
+  alerts: Array<{ course: string; prerequisite: string }>;
+  hasTranscript: boolean;
 }) {
-  const className = "home-metric group block w-full rounded-2xl px-4 py-5 text-left transition-all duration-200 hover:-translate-y-0.5 sm:px-5";
-  const content = <>
-      <div className="flex items-center gap-2 text-muted-foreground">
-        <span className="text-primary">{icon}</span>
-        <span className="text-xs font-medium uppercase tracking-[0.12em]">
-          {label}
-        </span>
-        {expanded !== undefined && <span className="ml-auto group-hover:text-foreground"><GpaEye revealed={expanded} /></span>}
+  const [showGpa, setShowGpa] = useState(false);
+  const [chosen, setChosen] = useState<number | null>(null);
+  const courses = activeSchedule?.courses ?? [];
+  const week = groupMeetings(courses);
+  const meetings = week.flat();
+  const firstHour = Math.floor(Math.min(480, ...meetings.map(c => parseTime(c.startTime))) / 60);
+  const lastHour = Math.ceil(Math.max(1020, ...meetings.map(c => parseTime(c.endTime))) / 60);
+  const hours = lastHour - firstHour;
+  const current = activeSchedule && getSemesterStatus(activeSchedule.term, activeSchedule.year, now) === "current";
+  const today = now.getDay() - 1;
+  const minutes = now.getHours() * 60 + now.getMinutes();
+  const nextOffset = Array.from({ length: 8 }, (_, offset) => offset).find(offset =>
+    week[((current ? today + 7 : 0) + offset) % 7]?.some(course =>
+      !current || offset > 0 || parseTime(course.endTime) > minutes));
+  const nextDay = nextOffset === undefined ? undefined : ((current ? today + 7 : 0) + nextOffset) % 7;
+  const followingWeek = Boolean(current && today >= 0 && today + (nextOffset ?? 0) >= 7);
+  const dates = weekdays.map((_, i) => {
+    const date = new Date(now);
+    date.setDate(now.getDate() + i - today + (followingWeek ? 7 : 0));
+    return date;
+  });
+  const weekRange = current && new Intl.DateTimeFormat("en-US", {
+    month: "long", day: "numeric", year: "numeric",
+  }).formatRange(dates[0], dates[4]);
+  const day = chosen ?? nextDay ?? week.findIndex(events => events.length);
+  const agenda = week[day] ?? [];
+  const scheduleUrl = activeSchedule ? "/calendar?semester=" + encodeURIComponent(activeSchedule.id) : "/calendar";
+  const [skipped, setSkipped] = useState(() => {
+    try {
+      return localStorage.getItem(SKIP_TRANSCRIPT_KEY) === "true";
+    } catch {
+      return false;
+    }
+  });
+  function skipTranscript() {
+    setSkipped(true);
+    try {
+      localStorage.setItem(SKIP_TRANSCRIPT_KEY, "true");
+    } catch {
+      // The choice still applies while this dashboard is open.
+    }
+  }
+  const emptyCalendar = meetings.length === 0;
+  const onboarding = emptyCalendar || (!hasTranscript && !skipped);
+  const setupUrl = activeSchedule ? scheduleUrl : "/calendar?setup=semester";
+  const missing = courses.filter(course => !meetings.includes(course));
+  const next = current && day === nextDay ? agenda.find(c => followingWeek || day !== today || parseTime(c.endTime) > minutes) : undefined;
+
+  return (
+    <div className="home-content mx-auto w-full max-w-[96rem] px-4 pb-12 pt-6 sm:px-9 lg:pt-12 2xl:pt-16">
+      <header className="mb-9 flex flex-wrap items-center justify-between gap-4 pr-14 lg:pr-0">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl 2xl:text-[2.75rem]">{isNew ? "Welcome to Jenzabar+" : current ? followingWeek || today === -1 ? "Next week" : "This week" : "Semester overview"}</h1>
+          <p className="mt-2 text-muted-foreground">
+            {weekRange && <>{weekRange} &middot; </>}
+            {isNew ? "Let's set up your academic workspace." : activeSchedule ? formatSemester(activeSchedule) : "Choose a semester to start planning."}
+          </p>
+        </div>
+        {!emptyCalendar && (
+          <Link href={scheduleUrl} className="soft-button inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary/90">
+            <PageIcon page="/calendar" /> Open schedule
+          </Link>
+        )}
+      </header>
+
+      <div className="home-options grid gap-5 xl:grid-cols-[minmax(0,2.15fr)_minmax(20rem,1fr)] 2xl:gap-7">
+        <section aria-label="Weekly timetable" className="relative min-w-0 rounded-3xl bg-card p-3 sm:p-6 2xl:p-8">
+          <div aria-hidden={emptyCalendar} className="grid grid-cols-[2.5rem_repeat(5,minmax(0,1fr))] sm:grid-cols-[3.5rem_repeat(5,minmax(0,1fr))]">
+            <div className="grid place-items-center text-muted-foreground"><Clock3 className="size-4" /></div>
+            {weekdays.map((name, i) => {
+              const date = dates[i];
+              return (
+                <button disabled={emptyCalendar} key={name} onClick={() => setChosen(i)} aria-pressed={day === i}
+                  aria-label={name + ", " + week[i].length + " classes"}
+                  className="soft-button group flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl text-xs font-medium text-muted-foreground hover:text-foreground aria-pressed:text-primary sm:flex-row sm:gap-2 sm:text-base">
+                  <span className="group-aria-pressed:font-semibold">{name.slice(0, 3)}</span>{current && <span className="grid size-8 place-items-center rounded-full font-semibold tabular-nums group-aria-pressed:bg-primary group-aria-pressed:text-primary-foreground sm:size-9">{date.getDate()}</span>}
+                </button>
+              );
+            })}
+            <div className="relative my-5 h-80 sm:h-[clamp(23rem,39vh,31rem)]">
+              {Array.from({length: hours + 1}, (_, i) => i % (hours > 16 ? 3 : 2) === 0 && (
+                <span key={i} className="absolute -translate-y-1/2 text-[10px] tabular-nums text-muted-foreground sm:text-sm" style={{top: (100 * i / hours) + "%"}}>{firstHour + i}:00</span>
+              ))}
+            </div>
+            {week.map((events, i) => (
+              <button disabled={emptyCalendar} key={i} type="button" aria-label={"View " + weekdays[i] + " agenda"} onClick={() => setChosen(i)}
+                className="relative my-5 text-left transition-colors hover:bg-accent/30 data-[selected=true]:bg-primary/[0.035]" data-selected={day === i}>
+                {Array.from({length: hours + 1}, (_, h) => (
+                  <span key={h} className={h % (hours > 16 ? 3 : 2) === 0 ? "absolute inset-x-0 border-t border-border/70" : "absolute inset-x-0 border-t border-dashed border-border/35"} style={{top: 100 * h / hours + "%"}} />
+                ))}
+                {events.map(course => {
+                  const start = parseTime(course.startTime);
+                  const end = parseTime(course.endTime);
+                  const overlaps = events.filter(other => parseTime(other.startTime) < end && parseTime(other.endTime) > start);
+                  const width = 100 / overlaps.length;
+                  return (
+                    <span key={course.id} title={course.code + " " + course.startTime + " - " + course.endTime}
+                      className="absolute flex items-center justify-center overflow-hidden rounded-lg border-l-[3px] px-0.5 text-[10px] font-semibold sm:text-[13px] 2xl:text-sm"
+                      style={{
+                        top: (start / 60 - firstHour) * 100 / hours + "%",
+                        height: "calc(" + (end - start) * 100 / (hours * 60) + "% - 1px)",
+                        left: "calc(" + width * overlaps.indexOf(course) + "% + clamp(1px, 0.3vw, 5px))",
+                        width: "calc(" + width + "% - clamp(2px, 0.6vw, 10px))",
+                        borderColor: course.color,
+                        backgroundColor: "color-mix(in srgb, " + course.color + " 20%, var(--card))",
+                      }}>
+                      <span className="truncate"><span className="sm:hidden">{course.code.split(/\s/)[0]}</span><span className="hidden sm:inline">{course.code}</span></span>
+                    </span>
+                  );
+                })}
+              </button>
+            ))}
+          </div>
+          {emptyCalendar && (
+            <div className="absolute inset-x-5 top-1/2 mx-auto max-w-sm -translate-y-1/2 rounded-3xl bg-card p-5 text-center sm:p-7">
+              <h2 className="text-xl font-semibold tracking-tight">Your weekly schedule</h2>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                {courses.length ? "Set meeting times to see your classes here." : "Your classes will appear here as you add them."}
+              </p>
+              <Link href={setupUrl} className="soft-button mt-5 inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary/90">
+                <Plus className="size-4" aria-hidden="true" />
+                {!activeSchedule ? "Create schedule" : courses.length ? "Set meeting times" : "Add courses"}
+              </Link>
+            </div>
+          )}
+          {!emptyCalendar && missing.length > 0 && <Link href={scheduleUrl} className="text-sm font-medium text-primary">Set meeting times for {missing.length} {missing.length === 1 ? "course" : "courses"}</Link>}
+        </section>
+        {onboarding ? (
+          <GettingStarted
+            imported={hasTranscript}
+            skipped={skipped}
+            onSkip={skipTranscript}
+            semester={!!activeSchedule}
+            hasCourses={courses.length > 0}
+            scheduled={!emptyCalendar}
+            scheduleUrl={scheduleUrl}
+          />
+        ) : (
+        <section aria-live="polite" className="rounded-3xl bg-card p-6 sm:p-8">
+          <h2 className="text-2xl font-semibold tracking-tight">{weekdays[day] ?? "Agenda"}{current && !followingWeek && day === today && day >= 0 && <span className="ml-2 text-sm font-medium text-primary">Today</span>}</h2>
+          <div key={day} className="motion-enter mt-4 divide-y divide-border/70">
+            {agenda.map(course => (
+              <Link key={course.id} href={scheduleUrl} className="group relative block py-6 pl-5">
+                <span className="absolute bottom-6 left-0 top-6 w-1 rounded-full" style={{ backgroundColor: course.color }} />
+                <div className="flex items-center justify-between gap-2 text-sm tabular-nums text-muted-foreground">
+                  {course.startTime}&ndash;{course.endTime}
+                  {next === course && <span className="font-semibold text-primary">{!followingWeek && day === today && parseTime(course.startTime) <= minutes ? "In progress" : "Up next"}</span>}
+                </div>
+                <p className="mt-2 text-lg font-semibold tracking-tight transition-colors group-hover:text-primary">{course.code}</p>
+                {course.title !== course.code && <p className="mt-0.5 text-[15px] leading-6 text-muted-foreground">{course.title}</p>}
+                {course.location && <p className="mt-1 text-sm text-muted-foreground">{course.location}</p>}
+              </Link>
+            ))}
+            {!agenda.length && <p className="py-4 text-muted-foreground">{meetings.length ? "No classes on this day." : "Add meeting times in Schedule to see your week."}</p>}
+          </div>
+        </section>
+        )}
       </div>
-      <p className="mt-4 truncate text-lg font-semibold tracking-[-0.02em]">
-        {value}
-      </p>
-      <p className="mt-1 text-xs text-muted-foreground transition-colors group-hover:text-foreground">
-        {detail}
-      </p>
-    </>;
-  return href ? <Link href={href} className={className}>{content}</Link> : (
-    <button type="button" className={`${className} text-left`} onClick={action} aria-label={actionLabel} aria-expanded={expanded}>
-      {content}
-    </button>
+
+      <section className="mt-10">
+        <h2 className="mb-5 text-2xl font-semibold tracking-tight">Academic overview</h2>
+        <div className="flex flex-wrap items-center gap-x-9 gap-y-6 rounded-3xl bg-card p-5 sm:p-7">
+          {activeSchedule ? (
+            <div className="flex items-center gap-3">
+              <span className="grid size-12 place-items-center rounded-2xl bg-sky-500/10 text-sky-700 dark:text-sky-300">
+                <PageIcon page="/calendar" className="size-6" />
+              </span>
+              <div>
+                <p className="text-sm font-medium text-muted-foreground">{formatSemester(activeSchedule)}</p>
+                <p className="font-semibold tabular-nums leading-8">
+                  {courses.length} {courses.length === 1 ? "course" : "courses"} &middot; {formatCredits(activeCredits)}
+                </p>
+              </div>
+            </div>
+          ) : (
+            <div className="flex items-center gap-3">
+              <span className="grid size-12 place-items-center rounded-2xl bg-sky-500/10 text-sky-700 dark:text-sky-300"><PageIcon page="/calendar" className="size-6" /></span>
+              <div><p className="text-sm font-medium text-muted-foreground">Semester courses</p><p className="text-2xl">&mdash;</p></div>
+            </div>
+          )}
+          {cumulativeGpa !== undefined ? (
+            <button type="button" className="soft-button group flex items-center gap-3 rounded-xl text-left"
+              onClick={() => setShowGpa(!showGpa)} aria-expanded={showGpa} title={showGpa ? "Hide GPA" : "Show GPA"}>
+              <span className="grid size-12 place-items-center rounded-2xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-300">
+                <ChartNoAxesColumn className="size-6" strokeWidth={1.75} aria-hidden="true" />
+              </span>
+              <span>
+                <span className="flex items-center gap-2 text-sm font-medium text-muted-foreground group-hover:text-foreground">
+                  Cumulative GPA <GpaEye revealed={showGpa} />
+                </span>
+                <span className="block text-2xl font-semibold tabular-nums">{showGpa ? cumulativeGpa.toFixed(2) : <span aria-label="Hidden">&bull;&bull;&bull;</span>}</span>
+              </span>
+            </button>
+          ) : (
+            <div className="flex items-center gap-3">
+              <span className="grid size-12 place-items-center rounded-2xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-300"><ChartNoAxesColumn className="size-6" strokeWidth={1.75} aria-hidden="true" /></span>
+              <div><p className="text-sm font-medium text-muted-foreground">Cumulative GPA</p><p className="text-2xl">&mdash;</p></div>
+            </div>
+          )}
+          <div className="flex items-center gap-3">
+            <span className="grid size-12 place-items-center rounded-2xl bg-primary/10 text-primary">
+              <Award className="size-6" aria-hidden="true" />
+            </span>
+            <div>
+              <p className="text-sm font-medium text-muted-foreground">Credits completed</p>
+              <p className="text-2xl font-semibold tabular-nums">{hasTranscript || completedCredits ? completedCredits : <>&mdash;</>}</p>
+            </div>
+          </div>
+          {alerts.length > 0 && (
+            <Link href={scheduleUrl} className="soft-button group flex min-w-0 items-center gap-3 rounded-xl hover:text-primary">
+              <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-status-missing-bg text-status-missing">
+                <CircleAlert className="size-6" aria-hidden="true" />
+              </span>
+              <span className="font-semibold">{alerts.length} prerequisite {alerts.length === 1 ? "check" : "checks"}
+                <span className="mt-1 block text-sm font-normal text-muted-foreground">Review {Array.from(new Set(alerts.map(a => a.course))).join(", ")}</span>
+              </span>
+              <ChevronRight className="size-4 shrink-0 text-muted-foreground group-hover:text-primary" />
+            </Link>
+          )}
+          <div className="ml-auto flex w-full flex-wrap gap-3 sm:w-auto">
+            <Link href="/degree-plan" className="soft-button inline-flex min-h-11 flex-auto items-center justify-center gap-2 rounded-full bg-accent px-5 text-sm font-semibold hover:bg-border">
+              <PageIcon page="/degree-plan" /> Degree Plan
+            </Link>
+            <Link href={hasTranscript || onboarding ? "/gpa" : TRANSCRIPT_IMPORT_HREF} className="soft-button inline-flex min-h-11 flex-auto items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary/90">
+              {hasTranscript || onboarding ? <PageIcon page="/gpa" /> : <Upload className="size-4" aria-hidden="true" />}
+              {hasTranscript || onboarding ? "My Career" : "Import transcript"}
+            </Link>
+          </div>
+        </div>
+      </section>
+    </div>
   );
 }

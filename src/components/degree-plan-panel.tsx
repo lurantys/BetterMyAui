@@ -3,7 +3,8 @@
 import { DegreeDraftCard, DegreeDraftEditor } from "@/components/degree-draft-card";
 import { StyledSelect } from "@/components/ui/styled-select";
 import Link from "next/link";
-import { ArrowRight, BookOpen, Check, CircleCheck, ChevronDown, ListChecks, Search, SlidersHorizontal } from "lucide-react";
+import { ArrowRight, Files, Check, CircleCheck, ChevronDown, ListChecks, Search, SlidersHorizontal } from "lucide-react";
+import { PageIcon } from "@/components/page-icon";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -370,7 +371,7 @@ export function DegreePlanPanel({ major, minor, specialization, onSpecialization
         </button>
         <button type="button" aria-pressed={view === "drafts"} onClick={() => setView("drafts")} disabled={editing}
           className={`inline-flex items-center gap-2 ${segment} ${view === "drafts" ? activeSegment : inactiveSegment}`}>
-          <BookOpen className="size-4" aria-hidden="true" /> Plan drafts
+          <Files className="size-4" aria-hidden="true" /> Plan drafts
         </button>
         <button type="button" aria-pressed={view === "confirmed"} onClick={() => {
           setEditInput("");
@@ -468,7 +469,7 @@ export function DegreePlanPanel({ major, minor, specialization, onSpecialization
                     <button type="button" aria-expanded={open} aria-controls={panelId} disabled={loading || editing}
                       onClick={() => toggleDraft(item.id)}
                       className="flex w-full min-w-0 items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/30">
-                      <BookOpen className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                      <PageIcon page="/catalog" className="size-4 shrink-0 text-muted-foreground" />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-medium">{item.name?.trim() || `Draft ${index + 1}`}</span>
                         <span className="block truncate text-xs text-muted-foreground">

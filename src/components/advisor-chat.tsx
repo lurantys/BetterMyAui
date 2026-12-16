@@ -4,7 +4,8 @@ import { DegreeDraftCard, DegreeDraftEditor } from "@/components/degree-draft-ca
 import { ScheduleTimeFields } from "@/components/schedule-time-fields";
 
 import { Fragment, useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { ArrowUp, Bot, Check, LoaderCircle, Mic, Square, X } from "lucide-react";
+import { ArrowUp, Check, LoaderCircle, Mic, Square, X } from "lucide-react";
+import { PageIcon } from "@/components/page-icon";
 import ReactMarkdown from "react-markdown";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
@@ -404,7 +405,7 @@ export function AdvisorChat({ compact = false, selectedSemester, onSchedulesAppl
     <div className={compact ? "flex min-h-0 flex-1 flex-col px-4 pb-4" : "mx-auto flex min-h-0 min-w-0 w-full max-w-4xl flex-1 flex-col px-3 py-3 sm:px-5 sm:py-6 md:px-10"}>
         {!compact && <header className="mb-4 shrink-0">
           <div className="flex items-center gap-3">
-            <div className="rounded-xl bg-primary/10 p-2.5 text-primary"><Bot className="h-5 w-5" /></div>
+            <div className="rounded-xl bg-primary/10 p-2.5 text-primary"><PageIcon page="/advisor" /></div>
             <div><h1 className="text-2xl font-semibold text-foreground">Student Advisor</h1><p className="text-sm text-muted-foreground">Ask about courses, prerequisites, or planning your semesters.</p></div>
           </div>
         </header>}
@@ -425,7 +426,7 @@ export function AdvisorChat({ compact = false, selectedSemester, onSchedulesAppl
             )}
             {messages.length === 0 && (
                 <div className="mx-auto flex max-w-xl flex-col items-center py-16 text-center">
-                <Bot className="mb-5 h-8 w-8 text-primary" />
+                <PageIcon page="/advisor" className="mb-5 h-8 w-8 text-primary" />
                 <h2 className="text-2xl font-semibold text-foreground">What would you like to plan?</h2>
                 <p className="mt-3 text-sm text-muted-foreground">Ask about courses, prerequisites, your major, or changes to your semesters.</p>
                 <div className="mt-7 flex flex-wrap justify-center gap-2">
@@ -554,7 +555,7 @@ export function AdvisorChat({ compact = false, selectedSemester, onSchedulesAppl
             <Button type="submit" size="icon" aria-label="Send message" disabled={!input.trim() || loading || listening} className="mb-0.5 h-10 w-10 rounded-full motion-safe:transition-transform motion-safe:enabled:hover:-translate-y-0.5 motion-safe:enabled:active:scale-95"><ArrowUp className="h-4 w-4" /></Button>
           </form>
         </section>
-        <p className="advisor-chat-disclaimer mx-auto mt-2 max-w-3xl shrink-0 text-center text-xs text-muted-foreground">AI suggestions can be incorrect. Confirm degree requirements and registration decisions with your academic advisor.</p>
+        <p className="advisor-chat-disclaimer mx-auto mt-2 max-w-3xl shrink-0 text-center text-xs text-muted-foreground">Advisor sends your chat and saved academic records to NVIDIA for personalized answers. Verify registration decisions with your academic advisor.</p>
     </div>
   );
 }

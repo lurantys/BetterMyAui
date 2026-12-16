@@ -159,9 +159,9 @@ export default function CatalogPage() {
         <NavBar active="/catalog" />
 
         <main className="motion-page min-w-0 flex-1">
-          <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-3 py-5 sm:px-8 sm:py-8">
+          <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-5 py-6 sm:px-10 sm:py-10">
             <header className="mb-7">
-              <h1 className="text-2xl font-semibold tracking-[-0.025em] text-foreground">
+              <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">
                 Course catalog
               </h1>
               <p className="mt-1.5 text-sm text-muted-foreground">
@@ -169,14 +169,14 @@ export default function CatalogPage() {
               </p>
             </header>
 
-            <div className="mb-5 flex flex-col gap-2 sm:flex-row">
-              <div className="relative flex-1">
+            <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-[1fr_auto_auto]">
+              <div className="relative col-span-2 sm:col-span-1">
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   placeholder="Search by code or title"
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
-                  className="h-9 rounded-md bg-card pl-9 shadow-none"
+                  className="h-10 rounded-xl bg-card pl-9 shadow-none"
                 />
               </div>
               <div className="relative">

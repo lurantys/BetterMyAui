@@ -23,8 +23,8 @@ export default function DegreePlanPage() {
       <div className="flex min-h-0 flex-1 overflow-hidden">
         <NavBar active="/degree-plan" />
         <main className="motion-page min-w-0 flex-1 overflow-auto">
-          <div className="mx-auto w-full max-w-7xl px-3 py-5 sm:px-8 sm:py-8">
-            <h1 className="mb-6 text-2xl sm:text-3xl font-semibold tracking-[-0.025em]">Degree Plan</h1>
+          <div className="mx-auto w-full max-w-7xl px-5 py-6 sm:px-10 sm:py-10">
+            <h1 className="mb-6 text-3xl sm:text-4xl font-bold tracking-tight">Degree Plan</h1>
             {career ? (
               <DegreePlanPanel key={career.profile?.major ?? ""} major={career.profile?.major ?? ""}
                 minor={career.profile?.minor} specialization={career.profile?.specialization ?? ""}

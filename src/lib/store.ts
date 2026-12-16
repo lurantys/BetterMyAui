@@ -250,6 +250,25 @@ export function getSemesterStatus(term: "fall" | "spring" | "summer", year: numb
   return semesterIndex < currentIndex ? "past" : "planned";
 }
 
+// One definition of Career totals for the dashboard, My Career and Advisor.
+export function careerTotals(past: SemesterSchedule[], calendar: SemesterSchedule[], officialGpa?: number) {
+  const records = [...past, ...calendar];
+  const current = records.filter(s => getSemesterStatus(s.term, s.year) === "current");
+  const graded = [...past, ...calendar.filter(s => getSemesterStatus(s.term, s.year) !== "planned")];
+  const completed = [...past, ...calendar.filter(s => getSemesterStatus(s.term, s.year) === "past")];
+  const { qualityPoints, gradedCredits } = calculateGpaTotals(graded);
+  return {
+    cumulativeGpa: officialGpa ?? (gradedCredits ? qualityPoints / gradedCredits : null),
+    cumulativeQualityPoints: qualityPoints,
+    cumulativeGpaCredits: gradedCredits,
+    earnedCredits: completed.flatMap(s => s.courses)
+      .reduce((sum, c) => sum + (isPassingGrade(c.grade) ? c.credits : 0), 0),
+    attemptingCredits: current.flatMap(s => s.courses)
+      .reduce((sum, c) => sum + (["W", "I"].includes(c.grade?.toUpperCase() ?? "") ? 0 : c.credits), 0),
+    totalCourses: records.reduce((sum, s) => sum + s.courses.length, 0),
+  };
+}
+
 // --- GPA helpers ---
 
 export const GRADE_OPTIONS = [

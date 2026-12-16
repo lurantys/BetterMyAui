@@ -14,10 +14,9 @@ import {
 import {
   Plus,
   Trash2,
-  GraduationCap,
-  BookOpen,
   Upload,
 } from "lucide-react";
+import { PageIcon } from "@/components/page-icon";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -44,8 +43,7 @@ import {
   getSemesterStatus,
   GRADE_OPTIONS,
   calculateSemesterGpa,
-  calculateCumulativeGpa,
-  calculateTotalCredits,
+  careerTotals,
   gpaColor,
   gpaBarWidth,
 } from "@/lib/store";
@@ -554,30 +552,9 @@ export default function CareerPage() {
   );
 
   // Stats
-  const completedSchedules = allSchedules.filter(
-    (semester) => semester._source === "past" || getSemesterStatus(semester.term, semester.year) === "past"
-  );
-  const gpaSchedules = allSchedules.filter(
-    (semester) => semester._source === "past" || getSemesterStatus(semester.term, semester.year) !== "planned"
-  );
-  const cumulativeGpa = useMemo(
-    () => profile?.officialCumulativeGpa ?? calculateCumulativeGpa(gpaSchedules),
-    [gpaSchedules, profile?.officialCumulativeGpa]
-  );
-  const earnedCredits = calculateTotalCredits(completedSchedules.map(({ courses }) => ({
-    courses: courses.filter(({ grade }) =>
-      grade && !["F", "W", "I", "NG", "WIP"].includes(grade.toUpperCase())
-    ),
-  })));
-  const attemptingCredits = allSchedules
-    .filter(({ term, year }) => getSemesterStatus(term, year) === "current")
-    .flatMap(({ courses }) => courses)
-    .reduce((sum, { grade, credits }) =>
-      sum + (grade?.toUpperCase() === "W" || grade?.toUpperCase() === "I" ? 0 : credits), 0);
-  const totalCourses = useMemo(
-    () => allSchedules.reduce((sum, s) => sum + s.courses.length, 0),
-    [allSchedules]
-  );
+  const totals = careerTotals(pastSchedules, calendarSchedules, profile?.officialCumulativeGpa);
+  const { earnedCredits, attemptingCredits, totalCourses } = totals;
+  const cumulativeGpa = totals.cumulativeGpa ?? 0;
   const activeScheduleGpa = useMemo(
     () =>
       activeSchedule
@@ -619,88 +596,18 @@ export default function CareerPage() {
       <div className="flex min-h-0 flex-1 overflow-hidden">
         <NavBar active="/gpa" />
 
-        <main className="motion-page flex min-w-0 flex-1 flex-col overflow-hidden">
-          <div className="mx-auto w-full max-w-7xl flex-1 overflow-auto px-3 py-5 sm:px-8 sm:py-8">
-          <div className="mb-8">
-            <h1 className="text-2xl font-semibold tracking-[-0.025em] text-foreground">My Career</h1>
-            <p className="mt-1.5 text-sm text-muted-foreground">
-              Courses, completed credits, and cumulative GPA
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_320px]">
-            <div className="min-w-0 space-y-6">
-              {/* Tab filter */}
-              <div className="flex items-center gap-2">
-                {(
-                  [
-                    { key: "all", label: "All semesters" },
-                    { key: "calendar", label: "Planned" },
-                    { key: "past", label: "Past" },
-                  ] as const
-                ).map((tab) => (
-                  <button
-                    key={tab.key}
-                    onClick={() => setActiveTab(tab.key)}
-                    className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
-                      activeTab === tab.key
-                        ? "bg-accent text-foreground"
-                        : "text-muted-foreground hover:bg-accent/50 hover:text-foreground"
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
-
-              {/* Semester tabs */}
-              <div className="flex flex-wrap items-center gap-2">
-                {filteredSchedules.map((s) => (
-                  <div
-                    key={s.id}
-                    className="group flex items-center rounded-md bg-card"
-                  >
-                    <button
-                      onClick={() => setActiveId(s.id)}
-                      className={`flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
-                        activeId === s.id
-                          ? "bg-accent text-foreground"
-                          : "text-muted-foreground hover:bg-accent/50 hover:text-foreground"
-                      }`}
-                    >
-                      <span>
-                        {termLabel(s.term)} {s.year}
-                      </span>
-                      <span className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
-                        {getSemesterStatus(s.term, s.year) === "current"
-                          ? "Current"
-                          : s._source === "past" || getSemesterStatus(s.term, s.year) === "past"
-                            ? "Past"
-                            : "Planned"}
-                      </span>
-                      <span className="text-xs tabular-nums opacity-60">
-                        {s.courses.reduce((sum, course) => sum + course.credits, 0)} cr
-                      </span>
-                    </button>
-                    {(s._source === "past" || getSemesterStatus(s.term, s.year) === "planned") && (
-                      <button
-                        onClick={() => s._source === "past" ? deletePastSemester(s.id) : deletePlannedSemester(s)}
-                        className="mr-1 rounded p-1 text-muted-foreground transition-all hover:bg-destructive/10 hover:text-destructive group-hover:opacity-100 focus-visible:opacity-100 md:opacity-0"
-                        aria-label={`Remove ${termLabel(s.term)} ${s.year}`}
-                      >
-                        <Trash2 className="h-3 w-3" />
-                      </button>
-                    )}
-                  </div>
-                ))}
-
-                <Button type="button" size="icon" variant="ghost" className="text-muted-foreground"
+        <main className="motion-page flex min-w-0 flex-1 flex-col overflow-y-auto">
+          <div className="mx-auto w-full max-w-[94rem] shrink-0 px-5 py-6 sm:px-10 sm:py-10">
+          <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
+            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">My Career</h1>
+            <div className="flex flex-wrap items-center gap-2">
+                <Button type="button" variant="secondary" className="bg-accent px-3 text-foreground hover:bg-border"
                   aria-label="Add semester" title="Add semester" aria-expanded={showAddSemester} aria-controls="add-semester"
                   onClick={() => {
                     if (!showAddSemester) selectSemesterKind("");
                     setShowAddSemester(!showAddSemester);
                   }}>
-                  <Plus className="size-4" aria-hidden="true" />
+                  <Plus className="size-4" aria-hidden="true" /> Add semester
                 </Button>
 
                 {activeTab !== "calendar" && <button
@@ -711,11 +618,59 @@ export default function CareerPage() {
                     setImportError("");
                     setShowImport(true);
                   }}
-                  className="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                  className="soft-button inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-medium text-foreground transition-colors hover:bg-accent hover:text-foreground"
                 >
                   <Upload className="size-3.5" aria-hidden="true" />
                   Import transcript
                 </button>}
+            </div>
+          </header>
+
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,26%)] xl:gap-9">
+            <div className="min-w-0 space-y-6">
+              <div className="grid items-center gap-3 xl:grid-cols-2">
+              <div className="semester-filter" role="group" aria-label="Semester filter" data-active={activeTab}>
+                {(
+                  [
+                    { key: "all", label: "All semesters" },
+                    { key: "calendar", label: "Planned" },
+                    { key: "past", label: "Past" },
+                  ] as const
+                ).map((tab) => (
+                  <button
+                    key={tab.key}
+                    aria-pressed={activeTab === tab.key}
+                    onClick={() => setActiveTab(tab.key)}
+                    className={`min-h-11 rounded-xl px-1 text-xs sm:text-sm font-medium transition-colors ${
+                      activeTab === tab.key
+                        ? "text-foreground font-semibold"
+                        : "text-muted-foreground hover:bg-accent/50 hover:text-foreground"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+
+              {filteredSchedules.length > 0 && (
+                <div className="flex items-center gap-2">
+                  <StyledSelect label="Semester" value={activeId ?? ""} onValueChange={setActiveId}
+                    className="w-full" triggerClassName="h-12 font-medium"
+                    options={filteredSchedules.map((s) => {
+                      const status = getSemesterStatus(s.term, s.year);
+                      const credits = s.courses.reduce((sum, course) => sum + course.credits, 0);
+                      return { value: s.id, label: termLabel(s.term) + " " + s.year + " \u00b7 " + credits + " cr \u00b7 " + (status === "current" ? "Current" : s._source === "past" || status === "past" ? "Past" : "Planned") };
+                    })} />
+                  {activeSchedule && (activeSchedule._source === "past" || getSemesterStatus(activeSchedule.term, activeSchedule.year) === "planned") && (
+                    <Button variant="ghost" size="icon" className="shrink-0 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                      title="Remove semester" aria-label={"Remove " + termLabel(activeSchedule.term) + " " + activeSchedule.year}
+                      onClick={() => activeSchedule._source === "past" ? deletePastSemester(activeSchedule.id) : deletePlannedSemester(activeSchedule)}>
+                      <Trash2 className="size-4" />
+                    </Button>
+                  )}
+                </div>
+              )}
+
               </div>
 
               {showAddSemester && <form id="add-semester" onSubmit={addSemester} className="motion-enter flex flex-wrap items-end gap-3 rounded-md border border-border bg-card p-3">
@@ -736,9 +691,12 @@ export default function CareerPage() {
                     <Input className="w-24 text-foreground" type="number" min={1990} max={2100} required value={semesterYear || ""}
                       onChange={(event) => setSemesterYear(Number(event.target.value))} />
                   </label>
-                  <Button type="submit" variant="outline">Add</Button>
                 </>}
-                <Button type="button" variant="ghost" className="text-muted-foreground" onClick={() => setShowAddSemester(false)}>Cancel</Button>
+                <div className="ml-auto flex w-full items-center justify-end gap-2 sm:w-auto">
+                  <Button type="button" variant="ghost" onClick={() => setShowAddSemester(false)}>Cancel</Button>
+                  {semesterKind && <Button type="submit">Add semester</Button>}
+                </div>
+
                 {semesterError && <p role="alert" className="w-full text-xs text-destructive">{semesterError}</p>}
               </form>}
 
@@ -747,10 +705,9 @@ export default function CareerPage() {
                 <div key={activeSchedule.id} className="motion-enter space-y-4">
                   {/* Add course form for past semesters */}
                   {activeSchedule._source === "past" && (
-                    <Card>
-                      <CardContent className="p-4">
+                    <>
                         {showAddCourse === activeSchedule.id ? (
-                          <div className="space-y-3">
+                          <div className="space-y-3 rounded-2xl bg-card p-5">
                             <div className="grid grid-cols-2 gap-3">
                               <div>
                                 <label htmlFor="career-course-code" className="mb-1 block text-xs font-medium text-muted-foreground">
@@ -813,7 +770,9 @@ export default function CareerPage() {
                             </div>
                           </div>
                         ) : (
-                          <button
+                          <div className="flex items-center justify-between">
+                            <h2 className="text-xl font-semibold tracking-tight">Courses</h2>
+                            <button
                             onClick={() => {
                               setShowAddCourse(activeSchedule.id);
                               setNewCourseCode("");
@@ -821,21 +780,21 @@ export default function CareerPage() {
                               setNewCourseCredits("3");
                               setNewCourseGrade("A");
                             }}
-                            className="flex w-full items-center gap-2 rounded-md bg-muted/50 px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-accent"
+                            className="soft-button inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
                           >
                             <Plus className="h-4 w-4" />
                             Add course
-                          </button>
+                            </button>
+                          </div>
                         )}
-                      </CardContent>
-                    </Card>
+                    </>
                   )}
 
                   {/* Course list */}
-                  <div className="divide-y divide-border/60 overflow-hidden rounded-lg bg-card">
+                  <div className="divide-y divide-border/60 overflow-hidden rounded-2xl bg-card">
                     {activeSchedule.courses.length === 0 && (
                       <div className="py-12 text-center">
-                        <BookOpen className="mx-auto mb-2 h-8 w-8 text-muted-foreground/40" />
+                        <PageIcon page="/catalog" className="mx-auto mb-2 h-8 w-8 text-muted-foreground/40" />
                         <p className="text-sm text-muted-foreground">
                           {activeSchedule._source === "past"
                             ? "No courses yet. Add one above."
@@ -848,15 +807,12 @@ export default function CareerPage() {
                         key={course.id}
                         className="flex items-center gap-2 px-3 py-3.5 transition-colors hover:bg-accent/30 sm:gap-3 sm:px-5"
                       >
-                        <div
-                          className="h-2.5 w-2.5 rounded-sm shrink-0"
-                          style={{ backgroundColor: getCourseColor(course.code) }}
-                        />
+
                         <div className="min-w-0 flex-1">
-                          <span className="font-sans text-sm font-medium text-primary">
+                          <span className="text-sm font-semibold text-foreground">
                             {course.code}
                           </span>
-                          <span className="block break-words text-xs text-muted-foreground sm:ml-2 sm:inline sm:text-sm">
+                          <span className="block break-words text-sm text-muted-foreground sm:ml-3 sm:inline sm:text-base">
                             {course.title}
                           </span>
                         </div>
@@ -912,7 +868,7 @@ export default function CareerPage() {
                 </div>
               ) : (
                 <div className="py-20 text-center">
-                  <GraduationCap className="mx-auto mb-3 h-10 w-10 text-muted-foreground/30" />
+                  <PageIcon page="/gpa" className="mx-auto mb-3 h-10 w-10 text-muted-foreground/30" />
                   <p className="text-sm text-muted-foreground">
                     {allSchedules.length === 0
                       ? "No semesters yet."
@@ -923,11 +879,35 @@ export default function CareerPage() {
             </div>
 
             {/* Sidebar */}
-            <div className="space-y-4 lg:sticky lg:top-20 lg:self-start">
-              {/* Personal Info */}
+            <div className="space-y-4 lg:self-start">
               <Card>
                 <CardHeader className="pb-3">
-                  <CardTitle className="text-sm font-medium text-muted-foreground">
+                  <CardTitle className="text-base font-semibold">
+                    Career summary
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-5">
+                  <GpaGauge gpa={cumulativeGpa} revealed={showGpa} onToggle={() => setShowGpa((shown) => !shown)} />
+                  {profile?.officialCumulativeGpa !== undefined && <p className="text-[10px] text-muted-foreground">Official value from imported transcript</p>}
+                  <dl className="divide-y divide-border border-t border-border">
+                    {[
+                      ["Credits earned", earnedCredits],
+                      ["Credits in progress", attemptingCredits],
+                      ["Total Courses", totalCourses],
+                    ].map(([label, total]) => (
+                      <div key={label} className="flex items-center justify-between gap-3 py-2 last:pb-0">
+                        <dt className="text-xs text-muted-foreground">{label}</dt>
+                        <dd className="type-display text-base tabular-nums">{total}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </CardContent>
+              </Card>
+
+              {/* Student profile */}
+              <Card>
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-base font-semibold">
                     Personal Info
                   </CardTitle>
                 </CardHeader>
@@ -947,37 +927,9 @@ export default function CareerPage() {
                 </CardContent>
               </Card>
 
-              <Card>
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-sm font-medium text-muted-foreground">
-                    Career Summary
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-5">
-                  <GpaGauge gpa={cumulativeGpa} revealed={showGpa} onToggle={() => setShowGpa((shown) => !shown)} />
-                  {profile?.officialCumulativeGpa !== undefined && <p className="text-[10px] text-muted-foreground">Official value from imported transcript</p>}
-                  <dl className="divide-y divide-border border-t border-border">
-                    {[
-                      ["Total Credits Earned", earnedCredits],
-                      ["Total Credits Attempting", attemptingCredits],
-                      ["Total Courses", totalCourses],
-                    ].map(([label, total]) => (
-                      <div key={label} className="flex items-center justify-between gap-3 py-2 last:pb-0">
-                        <dt className="text-xs text-muted-foreground">{label}</dt>
-                        <dd className="type-display text-base tabular-nums">{total}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-sm font-medium text-muted-foreground">
-                    AUI Grading Scale
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
+              <details className="motion-details rounded-2xl bg-card">
+                <summary className="cursor-pointer p-5 font-semibold">AUI grading scale</summary>
+                <div className="px-5 pb-5">
                   <div className="space-y-1">
                     {GRADE_OPTIONS.filter((g) => g.points !== null).map((g) => (
                       <div
@@ -996,14 +948,14 @@ export default function CareerPage() {
                   <div className="mt-3 border-t border-border pt-2 text-[10px] text-muted-foreground">
                     W, I, P excluded from GPA calculation
                   </div>
-                </CardContent>
-              </Card>
+                </div>
+              </details>
 
               {semesterStats.length > 0 && (
                 <Card>
                   <CardHeader className="pb-2">
-                    <CardTitle className="text-sm font-medium text-muted-foreground">
-                      By Semester
+                    <CardTitle className="text-base font-semibold">
+                      GPA by semester
                     </CardTitle>
                   </CardHeader>
                   <CardContent>

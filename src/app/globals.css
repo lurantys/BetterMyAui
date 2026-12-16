@@ -3,24 +3,24 @@
 @variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #f4f6f3;
-  --foreground: #1b201c;
-  --card: #fbfcfa;
-  --card-foreground: #1b201c;
-  --popover: #fbfcfa;
-  --popover-foreground: #1b201c;
+  --background: #f5f5f7;
+  --foreground: #1c1c1e;
+  --card: #ffffff;
+  --card-foreground: #1c1c1e;
+  --popover: #ffffff;
+  --popover-foreground: #1c1c1e;
   --primary: #1f6b43;
   --primary-foreground: #f7fbf8;
-  --secondary: #edf0ec;
-  --secondary-foreground: #263029;
-  --muted: #edf0ec;
-  --muted-foreground: #707971;
-  --accent: #e9ede8;
-  --accent-foreground: #1b201c;
+  --secondary: #eeeef0;
+  --secondary-foreground: #29292d;
+  --muted: #eeeef0;
+  --muted-foreground: #63636b;
+  --accent: #e7e7eb;
+  --accent-foreground: #1c1c1e;
   --destructive: #b74444;
   --destructive-foreground: #ffffff;
-  --border: #dfe4de;
-  --input: #d9ded8;
+  --border: #dedee3;
+  --input: #d6d6dc;
   --ring: #2c7a4d;
   --radius: 0.5rem;
 
@@ -39,30 +39,31 @@
   --chart-4: #9333ea;
   --chart-5: #c43333;
 
-  --font-sans: var(--font-lato), "Lato", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", var(--font-lato), "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-display-stack: var(--font-display), "Figtree", sans-serif;
   --font-mono: "SF Mono", "Fira Code", "Fira Mono", "Roboto Mono", monospace;
 }
 
 .dark {
-  --background: #101310;
-  --foreground: #e7ece8;
-  --card: #151915;
-  --card-foreground: #e7ece8;
-  --popover: #181d19;
-  --popover-foreground: #e7ece8;
-  --primary: #4b9666;
+  color-scheme: dark;
+  --background: #101012;
+  --foreground: #f5f5f7;
+  --card: #1c1c1e;
+  --card-foreground: #f5f5f7;
+  --popover: #242426;
+  --popover-foreground: #f5f5f7;
+  --primary: #6ac38d;
   --primary-foreground: #07110a;
-  --secondary: #1c211d;
-  --secondary-foreground: #c6cec8;
-  --muted: #1b201c;
-  --muted-foreground: #8b958c;
-  --accent: #202620;
-  --accent-foreground: #e7ece8;
+  --secondary: #28282b;
+  --secondary-foreground: #dedee3;
+  --muted: #1c1c1e;
+  --muted-foreground: #aaaab2;
+  --accent: #303034;
+  --accent-foreground: #f5f5f7;
   --destructive: #e06b6b;
   --destructive-foreground: #180b0b;
-  --border: #293029;
-  --input: #303730;
+  --border: #353539;
+  --input: #414146;
   --ring: #5ca777;
 
   --status-met: #34d87a;
@@ -114,368 +115,92 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Shared raised surfaces used by cards, controls, and navigation throughout the app. */
-.mobile-app-shell {
-  background:
-    radial-gradient(ellipse at 48% 0%, color-mix(in srgb, var(--primary) 7%, transparent), transparent 38rem),
-    var(--background);
-}
-
-.soft-card {
-  border-color: color-mix(in srgb, var(--border) 52%, white);
-  background: color-mix(in srgb, var(--card) 91%, white);
-  box-shadow:
-    inset 1px 1px 1px rgb(255 255 255 / 88%),
-    inset -1px -1px 1px rgb(30 50 36 / 3%),
-    14px 16px 32px -25px rgb(31 55 39 / 36%),
-    -9px -9px 22px -18px rgb(255 255 255 / 92%);
-}
-
-/* Raw panels across the calendar, catalog, career, degree plan, and advisor views. */
-.motion-page div[class~="rounded-2xl"][class~="border"],
-.motion-page section[class~="rounded-2xl"][class~="border"] {
-  border-color: color-mix(in srgb, var(--border) 54%, white);
-  box-shadow:
-    inset 1px 1px 1px rgb(255 255 255 / 82%),
-    12px 14px 30px -24px rgb(31 55 39 / 30%),
-    -8px -8px 18px -16px rgb(255 255 255 / 88%);
-}
-
-.soft-button {
-  box-shadow:
-    inset 1px 1px 1px rgb(255 255 255 / 52%),
-    inset -1px -1px 1px rgb(0 0 0 / 8%),
-    6px 7px 16px -12px rgb(31 55 39 / 36%);
-}
-
-.soft-button:not(:disabled):hover {
-  transform: translateY(-1px);
-  box-shadow:
-    inset 1px 1px 1px rgb(255 255 255 / 58%),
-    10px 12px 22px -14px rgb(31 85 52 / 40%);
-}
-
-.soft-button:active:not(:disabled) {
-  transform: translateY(0);
-  box-shadow: inset 2px 2px 5px rgb(30 50 36 / 12%);
-}
-
-.soft-button[class~="bg-primary"] {
-  background-image: linear-gradient(135deg, color-mix(in srgb, var(--primary) 84%, white), var(--primary) 62%, color-mix(in srgb, var(--primary) 84%, #102f20));
-  box-shadow:
-    inset 1px 1px 1px rgb(255 255 255 / 38%),
-    inset -1px -1px 1px rgb(0 0 0 / 13%),
-    0 11px 23px -13px color-mix(in srgb, var(--primary) 65%, transparent),
-    0 4px 10px -6px rgb(20 45 30 / 30%);
-}
-
-.soft-input {
-  border-color: color-mix(in srgb, var(--border) 60%, white);
-  box-shadow:
-    inset 2px 2px 5px rgb(31 55 39 / 6%),
-    inset -2px -2px 5px rgb(255 255 255 / 80%),
-    0 1px 0 rgb(255 255 255 / 60%);
-}
-
-.soft-input:focus,
-.soft-input:focus-visible,
-.soft-input:focus-within {
-  border-color: color-mix(in srgb, var(--primary) 48%, var(--border));
-  box-shadow:
-    inset 1px 1px 3px rgb(31 55 39 / 5%),
-    0 0 0 3px color-mix(in srgb, var(--primary) 12%, transparent),
-    0 5px 14px -10px color-mix(in srgb, var(--primary) 48%, transparent);
-}
-
-.mobile-app-nav {
-  border-color: color-mix(in srgb, var(--border) 65%, transparent);
-  background: color-mix(in srgb, var(--card) 88%, transparent);
-  box-shadow: 0 -12px 30px -22px rgb(31 55 39 / 35%);
-  backdrop-filter: blur(18px);
-}
-
-.motion-nav {
-  border-right: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
-  box-shadow: 10px 0 28px -25px rgb(31 55 39 / 30%);
-}
-
-.motion-nav a[aria-current="page"] {
-  border: 1px solid color-mix(in srgb, var(--border) 50%, white);
-  box-shadow:
-    inset 1px 1px 1px rgb(255 255 255 / 82%),
-    5px 6px 14px -11px rgb(31 55 39 / 42%);
-}
-
-.dark .mobile-app-shell {
-  background:
-    radial-gradient(ellipse at 48% 0%, color-mix(in srgb, var(--primary) 10%, transparent), transparent 38rem),
-    var(--background);
-}
-
-.dark .soft-card,
-.dark .soft-button,
-.dark .soft-input,
-.dark .motion-nav a[aria-current="page"] {
-  border-color: color-mix(in srgb, var(--border) 78%, white 8%);
-  background-color: color-mix(in srgb, var(--card) 92%, white 4%);
-  box-shadow:
-    inset 1px 1px 1px rgb(255 255 255 / 6%),
-    inset -1px -1px 1px rgb(0 0 0 / 20%),
-    12px 14px 28px -23px rgb(0 0 0 / 84%),
-    -7px -7px 20px -17px rgb(255 255 255 / 7%);
-}
-
-.dark .motion-page div[class~="rounded-2xl"][class~="border"],
-.dark .motion-page section[class~="rounded-2xl"][class~="border"] {
-  border-color: color-mix(in srgb, var(--border) 78%, white 8%);
-  box-shadow:
-    inset 1px 1px 1px rgb(255 255 255 / 5%),
-    12px 14px 28px -23px rgb(0 0 0 / 82%),
-    -7px -7px 18px -16px rgb(255 255 255 / 6%);
-}
-
-.dark .soft-button[class~="bg-primary"] {
-  background-image: linear-gradient(135deg, color-mix(in srgb, var(--primary) 86%, white), var(--primary) 62%, color-mix(in srgb, var(--primary) 82%, #06100a));
-}
-
-.dark .soft-input {
-  box-shadow:
-    inset 2px 2px 5px rgb(0 0 0 / 24%),
-    inset -1px -1px 3px rgb(255 255 255 / 4%);
-}
-
-.dark .mobile-app-nav {
-  background: color-mix(in srgb, var(--card) 88%, transparent);
-  box-shadow: 0 -12px 30px -22px rgb(0 0 0 / 70%);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .soft-button { transition: none; }
-  .soft-button:not(:disabled):hover { transform: none; }
-}
-
-/* Soft, rounded homepage surfaces with an AUI green ambient glow. */
+.mobile-app-shell,
 .home-canvas {
   background: var(--background);
 }
 
-.home-content {
-  animation: home-enter 420ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+.soft-button:active:not(:disabled) {
+  opacity: 0.78;
 }
 
-.home-dashboard-content { padding-top: clamp(7rem, 14vh, 10rem); }
-
-.home-hero-shade {
-  background: linear-gradient(90deg, rgb(6 17 12 / 62%) 0%, rgb(6 17 12 / 40%) 46%, rgb(6 17 12 / 20%) 100%), linear-gradient(180deg, rgb(6 17 12 / 42%) 0%, transparent 30%, rgb(6 17 12 / 16%) 100%);
-  pointer-events: none;
+@media (pointer: coarse) {
+  .soft-button {
+    min-height: 44px;
+    min-width: 44px;
+  }
 }
 
-.home-hero {
-  --hero-muted: var(--muted-foreground);
-  color: var(--foreground);
-  background: var(--background);
+.soft-input:focus-within {
+  border-color: var(--primary);
+  outline: 3px solid color-mix(in srgb, var(--primary) 22%, transparent);
 }
 
-.home-hero[data-video="true"] {
-  --hero-muted: rgb(255 255 255 / 90%);
-  color: white;
-  background: #26372f;
-}
-
-.home-hero[data-video="true"] .home-hero-title {
-  text-shadow: 0 3px 16px rgb(0 0 0 / 48%);
-}
-
-.home-video-toggle {
-  color: var(--muted-foreground);
-}
-
-.home-video-toggle:hover {
-  background: var(--accent);
-}
-
-.home-hero[data-video="true"] .home-video-toggle {
-  color: white;
-  background: rgb(0 0 0 / 22%);
-}
-
-.home-hero[data-video="true"] .home-video-toggle:hover {
-  background: rgb(0 0 0 / 40%);
-}
-
-.hero-rail-action {
-  border: 1px solid var(--border);
-  border-radius: 1.15rem;
-  background: var(--card);
-  box-shadow: 0 10px 24px -16px color-mix(in srgb, var(--primary) 55%, transparent);
-  transition: background-color 200ms ease, box-shadow 200ms ease, transform 200ms ease;
-}
-
-.hero-rail-action:hover {
-  background: var(--accent);
-  transform: translateY(-2px);
-}
-
-.hero-rail-action:active {
-  transform: translateY(1px);
-}
-
-.hero-action-icon {
-  color: var(--primary);
-  background: color-mix(in srgb, var(--primary) 12%, var(--card));
-}
-
-.home-hero[data-video="true"] .hero-rail-action {
-  --hero-muted: #405348;
-  color: #17271e;
-  border-color: rgb(255 255 255 / 86%);
-  background: rgb(255 255 255 / 88%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 58%), 0 8px 0 -3px rgb(12 56 34 / 75%), 0 16px 26px -12px rgb(6 34 20 / 82%);
-}
-
-.home-hero[data-video="true"] .hero-rail-action:hover {
-  background: rgb(255 255 255 / 97%);
-  box-shadow: inset 0 1px 0 white, 0 10px 0 -3px rgb(12 56 34 / 80%), 0 18px 28px -12px rgb(6 34 20 / 86%);
-}
-
-.home-hero[data-video="true"] .hero-action-icon {
-  color: #1b6945;
-  background: rgb(27 105 69 / 10%);
-}
-
-:is(.hero-rail-action, .home-video-toggle):focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 3px;
-}
-
-.home-hero[data-video="true"] :is(.hero-rail-action, .home-video-toggle):focus-visible {
-  outline-color: white;
-}
-
-.home-hero-primary {
-  border: 1px solid rgb(255 255 255 / 38%);
-  background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 82%, white), var(--primary) 66%, color-mix(in srgb, var(--primary) 85%, #0c281b));
-  box-shadow: inset 1px 1px 1px rgb(255 255 255 / 38%), 0 12px 26px -12px rgb(0 0 0 / 56%);
-  backdrop-filter: blur(10px);
-}
-
-.home-hero-primary:hover {
-  box-shadow: inset 1px 1px 1px rgb(255 255 255 / 48%), 0 17px 30px -12px rgb(0 0 0 / 64%);
-}
-
-.home-hero-secondary {
-  border: 1px solid rgb(255 255 255 / 56%);
-  background: rgb(255 255 255 / 15%);
-  box-shadow: inset 1px 1px 1px rgb(255 255 255 / 30%), 0 10px 24px -13px rgb(0 0 0 / 52%);
-  backdrop-filter: blur(14px);
-}
-
-.home-hero-secondary:hover {
-  background: rgb(255 255 255 / 25%);
+.mobile-app-nav {
+  background: color-mix(in srgb, var(--card) 90%, transparent);
+  backdrop-filter: blur(18px);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-content { animation: none; }
+  .soft-button { transition: none; }
 }
 
-@media (max-width: 767px) {
-  .home-hero-shade { background: linear-gradient(180deg, rgb(6 17 12 / 60%), rgb(6 17 12 / 36%) 70%, rgb(6 17 12 / 45%)); }
+html, .mobile-app-shell :where(*) {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--foreground) 24%, transparent) transparent;
 }
 
-/* Soft, layered surfaces echo the reference without changing the AUI palette. */
-.home-surface {
-  border: 1px solid color-mix(in srgb, var(--border) 48%, white);
-  background: color-mix(in srgb, var(--card) 88%, white);
-  border-radius: 1.5rem;
-  box-shadow:
-    inset 1px 1px 1px rgb(255 255 255 / 88%),
-    inset -1px -1px 1px rgb(28 48 34 / 3%),
-    16px 18px 36px -28px rgb(31 55 39 / 40%),
-    -12px -12px 28px -24px rgb(255 255 255 / 90%);
+.semester-filter {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  position: relative;
+  isolation: isolate;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--accent);
+  max-width: 28rem;
 }
 
-.home-metric {
-  border: 1px solid color-mix(in srgb, var(--border) 42%, white);
-  background: color-mix(in srgb, var(--card) 91%, white);
-  border-radius: 1.25rem;
-  box-shadow:
-    inset 1px 1px 1px rgb(255 255 255 / 92%),
-    inset -1px -1px 1px rgb(28 48 34 / 3%),
-    10px 12px 26px -20px rgb(31 55 39 / 40%),
-    -8px -8px 20px -16px rgb(255 255 255 / 90%);
-  transition: box-shadow 200ms ease, transform 200ms ease;
+.semester-filter::before {
+  content: "";
+  position: absolute;
+  inset: 4px auto 4px 4px;
+  width: calc((100% - 8px) / 3);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 1px 4px #0002;
+  z-index: -1;
 }
 
-.home-metric:hover {
-  box-shadow:
-    inset 1px 1px 1px rgb(255 255 255 / 95%),
-    13px 15px 30px -20px rgb(31 85 52 / 42%),
-    -8px -8px 20px -16px rgb(255 255 255 / 95%);
+.dark .semester-filter::before { background: #55555b; }
+
+.semester-filter[data-active="calendar"]::before { transform: translateX(100%); }
+.semester-filter[data-active="past"]::before { transform: translateX(200%); }
+
+.soft-button:focus-visible, .motion-nav a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
 }
 
-.home-primary-button {
-  background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 86%, white), var(--primary) 58%, color-mix(in srgb, var(--primary) 84%, #102f20));
-  box-shadow:
-    inset 1px 1px 1px rgb(255 255 255 / 38%),
-    inset -1px -1px 1px rgb(0 0 0 / 13%),
-    0 13px 26px -14px color-mix(in srgb, var(--primary) 65%, transparent),
-    0 4px 10px -5px rgb(20 45 30 / 30%);
+@media (prefers-reduced-motion: no-preference) {
+  .semester-filter::before { transition: transform 260ms var(--motion-settle); }
+  .home-hero > * { animation: home-enter 340ms var(--motion-settle) backwards; }
+  .home-hero > :nth-child(2) { animation-delay: 45ms; }
+  .home-options { animation: home-enter 340ms var(--motion-settle) 90ms backwards; }
+  .soft-button, .motion-nav a {
+    transition: background-color 150ms ease, color 150ms ease, opacity 150ms ease, scale 210ms var(--motion-settle);
+  }
+  .soft-button:not(:disabled):active { scale: .96; transition-duration: 80ms; }
+  .motion-nav a[aria-current="page"] svg { animation: nav-select 280ms var(--motion-settle); }
 }
 
-.home-primary-button:hover {
-  box-shadow:
-    inset 1px 1px 1px rgb(255 255 255 / 48%),
-    0 18px 32px -14px color-mix(in srgb, var(--primary) 74%, transparent),
-    0 6px 12px -5px rgb(20 45 30 / 33%);
+@keyframes nav-select {
+  from { scale: .82; }
+  65% { scale: 1.06; }
+  to { scale: 1; }
 }
 
-.home-secondary-button {
-  border: 1px solid color-mix(in srgb, var(--border) 44%, white);
-  background: color-mix(in srgb, var(--card) 92%, white);
-  box-shadow:
-    inset 1px 1px 1px rgb(255 255 255 / 92%),
-    8px 9px 20px -16px rgb(31 55 39 / 40%),
-    -7px -7px 16px -13px rgb(255 255 255 / 90%);
-}
 
-.home-secondary-button:hover {
-  border-color: color-mix(in srgb, var(--primary) 25%, var(--border));
-  box-shadow:
-    inset 1px 1px 1px rgb(255 255 255 / 96%),
-    11px 12px 22px -15px rgb(31 85 52 / 42%),
-    -7px -7px 16px -13px rgb(255 255 255 / 95%);
-}
-
-.dark .home-surface,
-.dark .home-metric {
-  border-color: color-mix(in srgb, var(--border) 78%, white 8%);
-  background: color-mix(in srgb, var(--card) 92%, white 5%);
-  box-shadow:
-    inset 1px 1px 1px rgb(255 255 255 / 6%),
-    inset -1px -1px 1px rgb(0 0 0 / 18%),
-    14px 16px 34px -26px rgb(0 0 0 / 88%),
-    -8px -8px 22px -17px rgb(255 255 255 / 7%);
-}
-
-.dark .home-canvas {
-  background:
-    radial-gradient(ellipse at 50% 7%, color-mix(in srgb, var(--primary) 12%, transparent), transparent 42rem),
-    radial-gradient(ellipse at 92% 64%, color-mix(in srgb, var(--primary) 7%, transparent), transparent 34rem),
-    var(--background);
-}
-
-.dark .home-primary-button {
-  background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 88%, white), var(--primary) 60%, color-mix(in srgb, var(--primary) 84%, #06100a));
-}
-
-.dark .home-secondary-button {
-  border: 1px solid color-mix(in srgb, var(--border) 78%, white 8%);
-  background: color-mix(in srgb, var(--card) 92%, white 5%);
-  box-shadow:
-    inset 1px 1px 1px rgb(255 255 255 / 6%),
-    8px 9px 20px -16px rgb(0 0 0 / 85%),
-    -7px -7px 16px -13px rgb(255 255 255 / 6%);
-}
 
 @keyframes home-enter {
   from { opacity: 0; transform: translateY(8px); }
@@ -483,7 +208,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-content { animation: none; }
+  .soft-button, .home-content a { transition: none; }
 }
 
 .type-display {
@@ -885,7 +610,7 @@ option {
 :root {
   --motion-quick: 140ms;
   --motion-standard: 200ms;
-  --motion-settle: cubic-bezier(0.2, 0.75, 0.25, 1);
+  --motion-settle: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -903,7 +628,7 @@ option {
   .motion-page { animation: motion-opacity var(--motion-standard) var(--motion-settle) backwards; }
   .motion-enter { animation: fade-in var(--motion-standard) var(--motion-settle) backwards; }
   .motion-backdrop { animation: motion-opacity var(--motion-quick) ease-out backwards; }
-  .motion-dialog { animation: motion-dialog-in 220ms var(--motion-settle) backwards; }
+  .motion-dialog { animation: motion-dialog-in 300ms var(--motion-settle) backwards; }
   .motion-menu { animation: select-open var(--motion-quick) var(--motion-settle) backwards; transform-origin: bottom; }
   .motion-theme-icon { animation: motion-theme-in var(--motion-standard) var(--motion-settle) backwards; }
   .motion-chevron { transition: rotate var(--motion-standard) var(--motion-settle); }
@@ -932,12 +657,12 @@ option {
 }
 
 @keyframes motion-theme-in {
-  from { opacity: 0; transform: rotate(-25deg) scale(0.8); }
-  to { opacity: 1; transform: rotate(0) scale(1); }
+  from { opacity: 0; transform: translateY(3px) scale(0.92); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 @keyframes motion-dialog-in {
-  from { opacity: 0; transform: translateY(8px) scale(0.985); }
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 

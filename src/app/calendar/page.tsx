@@ -19,11 +19,9 @@ import {
   ChevronRight,
   Search,
   X,
-  CalendarDays,
-  BookOpen,
-  Bot,
   Pencil,
 } from "lucide-react";
+import { PageIcon } from "@/components/page-icon";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import dynamic from "next/dynamic";
@@ -183,9 +181,12 @@ export default function CalendarPage() {
   useEffect(() => {
     const stored = loadSchedules();
     startTransition(() => {
+      const params = new URLSearchParams(window.location.search);
+      if (!stored.length && params.get("setup") === "semester") setShowNewSem(true);
       if (stored.length > 0) {
         setSchedules(stored);
-        setActiveId(stored[0].id);
+        const requested = params.get("semester");
+        setActiveId(stored.find(s => s.id === requested)?.id ?? stored[0].id);
       }
       setPastSchedules(loadPastSchedules());
       setLoaded(true);
@@ -724,7 +725,7 @@ export default function CalendarPage() {
 
                 {activeSchedule && activeSchedule.courses.length === 0 && (
                   <div className="flex flex-col items-center justify-center px-4 py-12 text-center">
-                    <BookOpen className="mb-3 h-8 w-8 text-muted-foreground/30" />
+                    <PageIcon page="/catalog" className="mb-3 h-8 w-8 text-muted-foreground/30" />
                     <p className="text-sm text-muted-foreground">
                       Search for courses above to add them to your schedule.
                     </p>
@@ -733,7 +734,7 @@ export default function CalendarPage() {
 
                 {!activeSchedule && (
                   <div className="flex flex-col items-center justify-center px-4 py-12 text-center">
-                    <CalendarDays className="mb-3 h-8 w-8 text-muted-foreground/30" />
+                    <PageIcon page="/calendar" className="mb-3 h-8 w-8 text-muted-foreground/30" />
                     <p className="text-sm text-muted-foreground">
                       Create a semester to start building your schedule.
                     </p>
@@ -856,7 +857,7 @@ export default function CalendarPage() {
           ) : (
             <div className="flex min-h-0 flex-1 items-center justify-center bg-background">
               <div className="text-center">
-                <CalendarDays className="mx-auto mb-3 h-9 w-9 text-muted-foreground/25" />
+                <PageIcon page="/calendar" className="mx-auto mb-3 h-9 w-9 text-muted-foreground/25" />
                 <p className="text-sm text-muted-foreground">
                   Add a semester to start planning your week.
                 </p>
@@ -874,7 +875,7 @@ export default function CalendarPage() {
         onClick={() => { setAdvisorClosing(false); setAdvisorOpen(true); }}
         className="fixed bottom-5 right-5 z-40 hidden items-center gap-2 rounded-full bg-primary px-4 py-3 text-sm font-medium text-primary-foreground shadow-lg transition hover:bg-primary/90 hover:shadow-xl motion-safe:hover:-translate-y-0.5 motion-safe:active:scale-95 lg:inline-flex"
       >
-        <Bot className="size-4" aria-hidden="true" /> Advisor
+        <PageIcon page="/advisor" /> Advisor
       </button>
       {!mobile && (advisorOpen || advisorClosing) && (
         <aside
