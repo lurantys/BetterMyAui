@@ -20,6 +20,20 @@ a{color:#116548;text-underline-offset:3px}.team{margin-top:4mm;font-size:10pt}
 .detail img{width:119%;margin:-9.9% 0 0 -20%}
 section+section h2{margin-top:3mm}
 section+section .row{padding:1.7mm 0}
+section:first-of-type header b{font-size:22pt;color:#104835;letter-spacing:-1px}
+.stack{padding:3.5mm 3mm}
+.stack img{width:17px;height:17px}
+section+section h1{font-size:25pt}
+.show{display:flex;justify-content:space-between;align-items:baseline}
+.show span,.person small{font:9pt Arial;letter-spacing:0;text-transform:none;color:#386450}
+.show i{display:inline-block;width:8px;height:8px;margin-left:2px;border-radius:2px}
+section+section .row{display:grid;grid-template-columns:44px 178px 1fr 139px;align-items:center;height:65px;gap:9px;padding:0;font-size:10pt;line-height:1.25}
+.row b,.row span{width:auto}
+.person b,.person small{display:block}
+.person b{font-size:9.5pt;letter-spacing:-.25px}
+.person small{margin-top:3px}
+.avatar{width:42px;height:42px;border-radius:50%}
+.map{width:139px}
 </style>
 <section>
 <header><b><img src="../public/assets/brand/favicon.png">Jenzabar+</b><small>Software engineering &nbsp; / &nbsp; Product</small><img src="../public/assets/brand/logoaui.png"></header>
@@ -31,23 +45,23 @@ section+section .row{padding:1.7mm 0}
 <div><h2>Build a workable plan</h2>Search the catalog, check prerequisites and place classes on the calendar. Compare degree drafts, ask Advisor about course choices and save a plan for later.</div></div>
 <div class="detail"><img src="assets/audit.png" alt="Computer Science degree audit summary"></div>
 <div class="stack">
-<span><img src="assets/nextdotjs.svg">Next.js</span><span><img src="assets/react.svg">React</span><span><img src="assets/typescript.svg">TypeScript</span><span><img src="assets/tailwindcss.svg">Tailwind CSS</span><span><img src="assets/cloudflare.svg">Cloudflare</span><span><img src="assets/nvidia.svg">NVIDIA</span></div>
+<span><img src="assets/nextdotjs.svg">Next.js</span><span><img src="assets/react.svg">React</span><span><img src="assets/typescript.svg">TypeScript</span><span><img src="assets/tailwindcss.svg">Tailwind CSS</span><span><img src="assets/cloudflare.svg">Cloudflare</span><span><img src="assets/nvidia.svg">NVIDIA</span><span><img src="assets/pdfjs.svg">PDF.js</span></div>
 <p class="team"><b>Aymen Nhaila &nbsp; · &nbsp; Kawtar Ziadi &nbsp; · &nbsp; Mohammed Youssef Chafiki</b></p>
 <footer><a href="https://bettermyaui.n-random-battle.workers.dev/">Open Jenzabar+</a><a href="https://github.com/lurantys/BetterMyAui">GitHub repository</a>01 / 02</footer>
 </section>
 <section>
 <header><b><img src="../public/assets/brand/favicon.png">Jenzabar+</b><small>Software engineering &nbsp; / &nbsp; Implementation</small><img src="../public/assets/brand/logoaui.png"></header>
-<h1>How a degree plan takes shape</h1>
-<p>A single Next.js application serves the interface and API. This modular monolith keeps the catalog, planning rules and routes in one release. Shared TypeScript modules let the team test prerequisite logic independently of the interface.</p>
+<h1>Software Architecture &amp; Implementation</h1>
+<p>One Next.js application serves the UI and API. This modular monolith lets Advisor and Degree Plan share tested academic rules without a network call between services. A single release keeps them consistent, but even a catalog update requires redeploying the application.</p>
 <img class="diagram" src="assets/architecture.svg" alt="Browser, Next.js routes and NVIDIA service">
-<div class="cols"><div><h2>Storage and deployment</h2>The browser stores academic records without a login or a server database. Tabs can share updates, but another device cannot retrieve the plan. Stateless routes can serve separate requests independently. Updating the bundled catalog requires a new deployment.</div>
-<div><h2>AI integration</h2>Advisor sends questions and academic context to NVIDIA’s chat API. The default model is Nemotron 3.5 Lightning 30B A3B. For degree drafts it suggests course codes. TypeScript applies the academic rules and builds the terms, even if AI preferences are unavailable.</div></div>
+<div class="cols"><div><h2>Storage and deployment</h2>Cloudflare runs stateless routes that can handle requests independently. Records stay in browser storage without a login or database. Tabs share updates, but plans do not sync across devices.</div>
+<div><h2>AI integration</h2>Advisor sends questions and academic context to NVIDIA&rsquo;s chat API (default model: Nemotron 3.5 Lightning 30B A3B). The model suggests courses. TypeScript builds terms and enforces rules even when AI is unavailable.</div></div>
 <h2>Usability testing</h2>
-<p>Current AUI students and BCG UI/UX bootcamp classmates tried onboarding, transcript upload, degree planning and coursework questions. They wanted key actions to be easier to find and tasks to continue across pages. The shared sidebar and Home transcript shortcut address those concerns. No follow-up scores were reported.</p>
-<p style="margin-top:2mm">Separate browser checks found that catalog search narrowed 652 courses to 51 for “CSC”. At 390 px, Advisor fit the screen and Tab reached navigation. All 12 automated regression tests passed.</p>
-<h2>Team contributions</h2>
-<div class="row"><b>Aymen Nhaila</b><span>Built Advisor and degree planning, refined the dashboard and configured Cloudflare deployment.</span></div>
-<div class="row"><b>Kawtar Ziadi</b><span>Added degree requirement data, shared navigation and transcript upload on the home page.</span></div>
-<div class="row"><b>Mohammed Youssef Chafiki</b><span>Improved guided setup, hardened transcript grade conversion and required passing grades for prerequisites.</span></div>
+<p>AUI students and BCG UI/UX bootcamp classmates tried onboarding, transcript upload, degree planning and Advisor questions. They wanted clearer actions and continuity across pages. The Home upload shortcut and shared sidebar address both concerns.</p>
+<p style="margin-top:2mm">In separate browser checks, &ldquo;CSC&rdquo; narrowed 652 courses to 51. Advisor fit a 390 px screen and Tab reached navigation. All 12 automated regression tests passed.</p>
+<div class="show"><h2>Team contributions</h2><span>22 Jul &middot; 16 Dec 2026 &nbsp; &middot; &nbsp; Daily commits &nbsp; 0 <i style="background:#e4eee8"></i><i style="background:#93d5ae"></i><i style="background:#4dad79"></i><i style="background:#207653"></i><i style="background:#104835"></i> 8+</span></div>
+<div class="row"><img class="avatar" src="assets/177002142.jpg" alt=""><div class="person"><b>Aymen Nhaila</b><small>@lurantys &middot; 65 commits</small></div><span>Built Advisor and degree planning, refined Home and configured Workers deployment.</span><img class="map" src="assets/lurantys.svg" alt="Daily commits"></div>
+<div class="row"><img class="avatar" src="assets/133917544.png" alt=""><div class="person"><b>Kawtar Ziadi</b><small>@Nandee44 &middot; 7 commits</small></div><span>Added degree requirements, shared navigation and transcript upload on Home.</span><img class="map" src="assets/Nandee44.svg" alt="Daily commits"></div>
+<div class="row"><img class="avatar" src="assets/189409171.png" alt=""><div class="person"><b>Mohammed Youssef Chafiki</b><small>@youssef-dev-lab &middot; 5 commits</small></div><span>Improved guided setup, transcript grade conversion and prerequisite checks.</span><img class="map" src="assets/youssef-dev-lab.svg" alt="Daily commits"></div>
 <footer><a href="https://bettermyaui.n-random-battle.workers.dev/">Open Jenzabar+</a><a href="https://github.com/lurantys/BetterMyAui">GitHub repository</a>02 / 02</footer>
 </section></html>
