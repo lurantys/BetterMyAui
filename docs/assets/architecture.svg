@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 386" font-family="Arial,sans-serif" font-size="21" fill="#143c32">
+<title>Jenzabar+ request and storage paths</title>
+<rect width="1000" height="386" rx="20" fill="#f0f5f1"/>
+<rect x="20" y="18" width="320" height="350" rx="14" fill="white"/>
+<rect x="472" y="18" width="508" height="230" rx="14" fill="#104835"/>
+<g font-weight="bold" font-size="18" letter-spacing="2">
+<text x="42" y="53">STUDENT BROWSER</text>
+<text x="495" y="53" fill="#b7ebc8">CLOUDFLARE WORKER / OPENNEXT</text></g>
+<text x="42" y="97" font-size="26" font-weight="bold">React workspace</text>
+<text x="42" y="132">Schedule · GPA · Advisor</text>
+<text x="42" y="162">PDF.js transcript parsing</text>
+<path d="M180 181v69M340 130h132M820 248v47" stroke="#207653" stroke-width="3"/>
+<path d="M180 179l-7 12h14zM180 252l-7-12h14zM340 130l12-7v14zM472 130l-12-7v14zM820 248l-7 12h14zM820 295l-7-12h14z" fill="#207653"/>
+<text x="192" y="222" font-size="18">read / save</text>
+<text x="406" y="115" text-anchor="middle" font-size="18">HTTPS</text>
+<text x="406" y="158" text-anchor="middle" font-size="18">JSON</text>
+<text x="42" y="284" font-weight="bold">localStorage</text>
+<text x="42" y="315">Profile · terms · grades</text>
+<text x="42" y="345">BroadcastChannel sync</text>
+<g fill="white">
+<text x="495" y="92" font-weight="bold" font-size="25">Next.js route handlers</text>
+<text x="495" y="127">GET /api/courses</text><text x="749" y="127">Catalog search</text>
+<text x="495" y="160">POST /api/degree-plan</text><text x="749" y="160">Audit + planner</text>
+<text x="495" y="193">POST /api/advisor</text><text x="749" y="193">Context + rules</text>
+<text x="495" y="228" fill="#b7ebc8">Bundled JSON · catalog + degree requirements</text></g>
+<text x="805" y="278" text-anchor="end" font-size="18">Advisor + preferences / HTTPS</text>
+<rect x="472" y="295" width="508" height="73" rx="14" fill="#d4eadb"/>
+<text x="495" y="339" font-weight="bold">NVIDIA API</text><text x="649" y="339">Chat completions</text>
+</svg>

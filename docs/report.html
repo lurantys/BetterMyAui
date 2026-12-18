@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Jenzabar+ | Academic planning at AUI</title>
+<style>
+@page{size:A4;margin:0}*{box-sizing:border-box}body{margin:0;font:10.6pt/1.38 Arial;color:#233d36;print-color-adjust:exact}
+section{width:210mm;height:297mm;padding:12mm 15mm;position:relative;break-after:page}
+header,footer,.stack,.row{display:flex;align-items:center;justify-content:space-between}
+header{height:15mm;padding-bottom:3mm;border-bottom:1px solid #bed2c8}
+header img{height:13mm}header b{font-size:16pt;display:flex;align-items:center;gap:9px}header b img{height:9mm;border-radius:7px}
+small,footer,.tag{font:bold 8.5pt Arial;letter-spacing:1.4px;color:#146848;text-transform:uppercase}
+h1,h2,p{margin:0}h1{font:bold 29pt/1.08 Arial;letter-spacing:-1.3px;color:#103e30;margin:6mm 0 3mm}
+h2{font-size:14pt;letter-spacing:-.35px;margin:4mm 0 1mm;color:#104835}
+.lead{font-size:12pt;line-height:1.4}.hero{display:block;width:100%;border:1px solid #d9dfdc;border-radius:10px;margin:5mm 0 2mm}
+.caption{font-size:9pt;color:#486359}.cols{display:grid;grid-template-columns:1fr 1fr;gap:7mm}
+.stack{background:#eef5f0;padding:4mm;border-radius:8px;margin-top:5mm;font-weight:bold;font-size:9pt}
+.stack span{display:flex;align-items:center;gap:5px}.stack img{height:19px;width:19px}
+footer{position:absolute;bottom:10mm;left:15mm;right:15mm;border-top:1px solid #bed2c8;padding-top:3mm}
+a{color:#116548;text-underline-offset:3px}.team{margin-top:4mm;font-size:10pt}
+.diagram{display:block;width:100%;margin-top:4mm}
+.row{align-items:start;border-top:1px solid #d3e0d9;padding:2.1mm 0;font-size:10pt}.row b{width:34%}.row span{width:66%}
+.detail{height:24mm;overflow:hidden;border-radius:8px;margin-top:4mm;background:#f5f5f7}
+.detail img{width:119%;margin:-9.9% 0 0 -20%}
+section+section h2{margin-top:3mm}
+section+section .row{padding:1.7mm 0}
+</style>
+<section>
+<header><b><img src="../public/assets/brand/favicon.png">Jenzabar+</b><small>Software engineering &nbsp; / &nbsp; Product</small><img src="../public/assets/brand/logoaui.png"></header>
+<h1>Planning a semester at AUI</h1>
+<p class="lead">Students at Al Akhawayn University in Ifrane need to reconcile a transcript, course prerequisites and degree requirements before they can build a weekly timetable. Jenzabar+ brings those decisions into one workspace.</p>
+<img class="hero" src="assets/week.png" alt="Weekly dashboard">
+<p class="caption">Home view &nbsp; / &nbsp; Four courses across five weekdays, shown with a synthetic student record.</p>
+<div class="cols"><div><h2>Start with the academic record</h2>Import an unofficial transcript PDF or enter courses manually. My Career separates earned credits from work in progress and lets students explore how grades affect GPA.</div>
+<div><h2>Build a workable plan</h2>Search the catalog, check prerequisites and place classes on the calendar. Compare degree drafts, ask Advisor about course choices and save a plan for later.</div></div>
+<div class="detail"><img src="assets/audit.png" alt="Computer Science degree audit summary"></div>
+<div class="stack">
+<span><img src="assets/nextdotjs.svg">Next.js</span><span><img src="assets/react.svg">React</span><span><img src="assets/typescript.svg">TypeScript</span><span><img src="assets/tailwindcss.svg">Tailwind CSS</span><span><img src="assets/cloudflare.svg">Cloudflare</span><span><img src="assets/nvidia.svg">NVIDIA</span></div>
+<p class="team"><b>Aymen Nhaila &nbsp; · &nbsp; Kawtar Ziadi &nbsp; · &nbsp; Mohammed Youssef Chafiki</b></p>
+<footer><a href="https://bettermyaui.n-random-battle.workers.dev/">Open Jenzabar+</a><a href="https://github.com/lurantys/BetterMyAui">GitHub repository</a>01 / 02</footer>
+</section>
+<section>
+<header><b><img src="../public/assets/brand/favicon.png">Jenzabar+</b><small>Software engineering &nbsp; / &nbsp; Implementation</small><img src="../public/assets/brand/logoaui.png"></header>
+<h1>How a degree plan takes shape</h1>
+<p>A single Next.js application serves the interface and API. This modular monolith keeps the catalog, planning rules and routes in one release. Shared TypeScript modules let the team test prerequisite logic independently of the interface.</p>
+<img class="diagram" src="assets/architecture.svg" alt="Browser, Next.js routes and NVIDIA service">
+<div class="cols"><div><h2>Storage and deployment</h2>The browser stores academic records without a login or a server database. Tabs can share updates, but another device cannot retrieve the plan. Stateless routes can serve separate requests independently. Updating the bundled catalog requires a new deployment.</div>
+<div><h2>AI integration</h2>Advisor sends questions and academic context to NVIDIA’s chat API. The default model is Nemotron 3.5 Lightning 30B A3B. For degree drafts it suggests course codes. TypeScript applies the academic rules and builds the terms, even if AI preferences are unavailable.</div></div>
+<h2>Usability testing</h2>
+<p>Current AUI students and BCG UI/UX bootcamp classmates tried onboarding, transcript upload, degree planning and coursework questions. They wanted key actions to be easier to find and tasks to continue across pages. The shared sidebar and Home transcript shortcut address those concerns. No follow-up scores were reported.</p>
+<p style="margin-top:2mm">Separate browser checks found that catalog search narrowed 652 courses to 51 for “CSC”. At 390 px, Advisor fit the screen and Tab reached navigation. All 12 automated regression tests passed.</p>
+<h2>Team contributions</h2>
+<div class="row"><b>Aymen Nhaila</b><span>Built Advisor and degree planning, refined the dashboard and configured Cloudflare deployment.</span></div>
+<div class="row"><b>Kawtar Ziadi</b><span>Added degree requirement data, shared navigation and transcript upload on the home page.</span></div>
+<div class="row"><b>Mohammed Youssef Chafiki</b><span>Improved guided setup, hardened transcript grade conversion and required passing grades for prerequisites.</span></div>
+<footer><a href="https://bettermyaui.n-random-battle.workers.dev/">Open Jenzabar+</a><a href="https://github.com/lurantys/BetterMyAui">GitHub repository</a>02 / 02</footer>
+</section></html>
