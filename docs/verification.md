@@ -33,6 +33,8 @@ Chrome automation used a fresh profile and synthetic academic data. The desktop 
 
 ## Rebuild the report
 
+The three activity maps cover 15 November through 16 December 2026, ending at application revision `fa696af`. Run `python docs/activity.py` with full Git history to regenerate them. GitHub commit metadata maps author aliases to accounts. Read left to right, with November 15–30 on top and December 1–16 below. Cells show 0, 1, 2–3, 4–7 or 8+ authored commits per day (author date, including merges). Counts describe activity only. Design, testing and collaboration extend beyond Git history. Avatars come from GitHub profiles and the PDF.js mark from the Mozilla PDF.js project site.
+
 With Google Chrome, Arial and Python installed, run from the repository root:
 
 ```sh

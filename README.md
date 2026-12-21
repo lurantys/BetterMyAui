@@ -75,7 +75,7 @@ The test suite covers transcript grade handling, prerequisite decisions and Advi
 
 | Al Akhawayn University in Ifrane | Selected contributions |
 | --- | --- |
-| Aymen Nhaila | Student Advisor, degree planning, dashboard and Workers deployment |
+| Aymen Nhaila | Built the core frontend and backend, including the catalog, scheduling, GPA tracking, transcript parser, Student Advisor and degree planner. Configured Cloudflare deployment. |
 | Kawtar Ziadi | Degree requirement datasets, shared sidebar and Home transcript upload |
 | Mohammed Youssef Chafiki | Guided setup, transcript grade conversion and passing-grade prerequisite checks |
 
